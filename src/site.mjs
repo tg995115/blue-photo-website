@@ -4,8 +4,7 @@ export const site = {
   archive: "https://suwon.bluewings.photo/",
   privacy: "/privacy/",
   terms: "/terms/",
-  // Support requests are public GitHub issues filed through the support form.
-  support: "https://github.com/tg995115/blue-photo-website/issues/new?template=support.yml",
+  support: "/support/",
   legacyDownload: "https://go.sqd.link/42eb4",
   socialImage: "/assets/app-icon.png",
 };

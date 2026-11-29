@@ -1048,3 +1048,39 @@ html:lang(ko) .badge-art-android {
 .promotion-controls input:focus-visible { outline: 3px solid #1470ff; outline-offset: 3px; }
 .promotion-controls .button { width: 100%; margin-top: 12px; border: 0; font-family: inherit; cursor: pointer; }
 .promotion-controls .download-help { margin-top: 24px; text-align: center; text-wrap: balance; text-shadow: 0 0 6px #fff, 0 0 14px #fff, 0 0 22px #fff; }
+.support-note {
+  color: var(--muted);
+}
+.support-form {
+  display: grid;
+  gap: 20px;
+  margin-top: 28px;
+}
+.support-form label {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+}
+.support-form input,
+.support-form select,
+.support-form textarea {
+  width: 100%;
+  border: 1px solid #cbd2db;
+  border-radius: 7px;
+  padding: 12px;
+  font: inherit;
+  font-weight: 400;
+  background: #fff;
+  color: inherit;
+}
+.support-form input:focus-visible,
+.support-form select:focus-visible,
+.support-form textarea:focus-visible {
+  outline: 3px solid #1470ff;
+  outline-offset: 3px;
+}
+.support-form .button {
+  justify-self: start;
+  border: 0;
+  cursor: pointer;
+}

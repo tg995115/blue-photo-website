@@ -19,7 +19,7 @@ export function PhotoConnectorGuide({ lang }) {
 <li>도구가 보이지 않거나 예전 동작을 하면 연결 설정에서 도구 목록을 새로 고치세요.</li>
 <li>첫 요청이 늦거나 실패하면 몇 초 뒤 한 번 더 시도하세요.</li>
 </ul>
-<h2 id="support">문의</h2><p><a href="https://github.com/tg995115/blue-photo-website/issues/new?template=support.yml">문의 양식</a>을 작성하면 공개 GitHub 이슈로 등록되고 답변은 이슈 댓글로 드립니다. 개인정보는 적지 마세요. Blue Photo는 사진작가 홍준기의 사진을 제공받아 박주형이 운영하는 수원 삼성 블루윙즈 팬 사진 아카이브입니다.</p>
+<h2 id="support">문의</h2><p><a href="https://app.bluewings.photo/support/">문의 양식</a>을 작성하면 공개 GitHub 이슈로 등록되고 답변은 이슈 댓글로 드립니다. 개인정보는 적지 마세요. Blue Photo는 사진작가 홍준기의 사진을 제공받아 박주형이 운영하는 수원 삼성 블루윙즈 팬 사진 아카이브입니다.</p>
 <p><a href="https://app.bluewings.photo/privacy/">개인정보 처리방침</a> · <a href="https://app.bluewings.photo/terms/">이용약관</a></p>
 </article></main>
   ) : (
@@ -47,7 +47,7 @@ export function PhotoConnectorGuide({ lang }) {
 <li>If the first request is slow or fails, try once more after a few seconds.</li>
 </ul>
 <h2 id="support">Support</h2>
-<p>Submit the <a href="https://github.com/tg995115/blue-photo-website/issues/new?template=support.yml">support form</a>. It files a public GitHub issue and replies are posted as comments, so do not include personal information. Blue Photo is a Suwon Samsung Bluewings fan photo archive operated by JooHyung Park with photos provided by photographer JK HONG (홍준기).</p>
+<p>Submit the <a href="https://app.bluewings.photo/en/support/">support form</a>. It files a public GitHub issue and replies are posted as comments, so do not include personal information. Blue Photo is a Suwon Samsung Bluewings fan photo archive operated by JooHyung Park with photos provided by photographer JK HONG (홍준기).</p>
 <p><a href="https://app.bluewings.photo/privacy/">Privacy policy</a> · <a href="https://app.bluewings.photo/terms/">Terms of use</a></p>
 </article></main>
   );
