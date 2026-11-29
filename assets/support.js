@@ -1,0 +1,2 @@
+var r="https://github.com/tg995115/blue-photo-website/issues/new";var o=document.querySelector("[data-support-form]");o?.addEventListener("submit",n=>{n.preventDefault();let i=o.querySelector("[data-area]").value,t=o.querySelector("[data-version]").value.trim(),p=o.elements.body.value.trim(),a=["---",`area: ${i}`,...t?[`version: ${t}`]:[],"---","",p].join(`
+`),e=new URL(r);e.searchParams.set("title",o.elements.title.value.trim()),e.searchParams.set("body",a),window.open(e.href,"_blank","noopener")});
