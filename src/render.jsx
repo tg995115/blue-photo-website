@@ -435,6 +435,7 @@ function Document({
           <script type="module" src={asset("promo.js")} />
         )}
         {kind === "open" && <script type="module" src={asset("open.js")} />}
+        {kind === "support" && <script type="module" src={asset("support.js")} />}
       </head>
       <body>
         {kind !== "open" && kind !== "promo" && (

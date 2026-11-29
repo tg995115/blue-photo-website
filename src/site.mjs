@@ -9,6 +9,9 @@ export const site = {
   socialImage: "/assets/app-icon.png",
 };
 
+// Support requests become blank GitHub issues in the public website repository.
+export const supportIssueUrl = "https://github.com/tg995115/blue-photo-website/issues/new";
+
 // Fixed destinations only. Never accept a redirect destination from a URL parameter.
 export const stores = {
   ios: {

@@ -1,8 +1,8 @@
-// The form only prefills GitHub's issue form (.github/ISSUE_TEMPLATE/support.yml).
+// The form only prefills a blank GitHub issue with a title and body.
 // Nothing is sent to this site: the browser opens GitHub, where the visitor reviews and submits.
-export const supportIssueUrl = "https://github.com/tg995115/blue-photo-website/issues/new";
+import { supportIssueUrl } from "./site.mjs";
 
-// Each value must match an option in support.yml exactly, or GitHub leaves the dropdown empty.
+// support.mjs writes the area and version as front matter at the top of the body.
 const areas = [
   "채팅 커넥터 (ChatGPT, Claude, Gemini) · Chat connector",
   "iOS 앱 · iOS app",
@@ -49,16 +49,15 @@ export function SupportPage({ lang }) {
         <h1>{t.title}</h1>
         <p>{t.intro}</p>
         <p className="support-note">{t.privacy}</p>
-        {/* A plain GET form: the browser turns the fields into GitHub's prefill parameters. */}
-        <form className="support-form" method="get" action={supportIssueUrl} target="_blank" rel="noopener">
-          <input type="hidden" name="template" value="support.yml" />
+        {/* Without the script the GET form still opens GitHub with the title and details. */}
+        <form className="support-form" method="get" action={supportIssueUrl} target="_blank" rel="noopener" data-support-form>
           <label>
             {t.subject}
             <input name="title" required maxLength={120} defaultValue={t.titlePrefix} />
           </label>
           <label>
             {t.area}
-            <select name="area" required defaultValue="">
+            <select data-area required defaultValue="">
               <option value="" disabled />
               {areas.map((area) => (
                 <option key={area} value={area}>{area}</option>
@@ -67,11 +66,11 @@ export function SupportPage({ lang }) {
           </label>
           <label>
             {t.details}
-            <textarea name="details" required rows={8} maxLength={3000} placeholder={t.detailsHint} />
+            <textarea name="body" required rows={8} maxLength={3000} placeholder={t.detailsHint} />
           </label>
           <label>
             {t.version}
-            <input name="version" maxLength={120} placeholder={t.versionPlaceholder} />
+            <input data-version maxLength={120} placeholder={t.versionPlaceholder} />
           </label>
           <button className="button primary" type="submit">{t.submit}</button>
         </form>

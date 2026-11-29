@@ -88,6 +88,15 @@ await build({
   outfile: `${outDir}/assets/open.js`,
 });
 await build({
+  entryPoints: ["src/support.mjs"],
+  bundle: true,
+  platform: "browser",
+  format: "esm",
+  minify: true,
+  target: "es2022",
+  outfile: `${outDir}/assets/support.js`,
+});
+await build({
   entryPoints: ["src/promo.mjs"],
   bundle: true,
   platform: "browser",
