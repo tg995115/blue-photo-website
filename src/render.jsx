@@ -96,6 +96,7 @@ function Footer({ lang }) {
       <nav aria-label={lang === "ko" ? "서비스 정보" : "Service information"}>
         <a href={pathFor(`${prefix(lang)}${site.privacy}`)}>{t.privacy}</a>
         <a href={pathFor(`${prefix(lang)}${site.terms}`)}>{t.terms}</a>
+        <a href={site.support}>{t.support}</a>
       </nav>
       <small>© 2026 BLUE PHOTO JK HONG</small>
     </footer>

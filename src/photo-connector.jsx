@@ -13,7 +13,14 @@ export function PhotoConnectorGuide({ lang }) {
 <dt><code>get_usage</code></dt><dd>빈 객체로 used, limit, resetsAt를 조회합니다. 횟수 차감은 없습니다.</dd>
 <dt><code>set_photo_favorite</code></dt><dd>사용자가 하트를 누르거나 명시적으로 요청한 사진에 대해 photoId와 원하는 isFavorited 값을 보냅니다. 변경된 상태가 반환되며 같은 요청을 반복해도 결과는 같습니다. 횟수 차감은 없습니다.</dd>
 </dl><h2>하루 조회 한도</h2><p>일반 계정은 모든 연결에서 사진 조회 10회를 공유하고 한국 시간 자정에 초기화됩니다. 컬렉션 검색과 미리보기 이미지 요청은 차감하지 않습니다. 한도에 도달하면 사용량과 <a href="https://app.bluewings.photo/download/">앱 다운로드 링크</a>가 표시됩니다. 계정에 적용된 한도는 get_usage로 확인하세요.</p>
-<p><a href="https://app.bluewings.photo/privacy/">개인정보 처리방침</a> · <a href="https://app.bluewings.photo/terms/">이용약관 및 문의</a></p>
+<h2>문제 해결</h2><ul>
+<li>로그인 창이 다시 뜨거나 즐겨찾기를 바꿀 수 없으면 채팅 서비스의 연결 설정에서 Blue Photo를 다시 연결하고 요청된 권한에 모두 동의하세요.</li>
+<li>사진 목록이 열리지 않고 한도 안내가 나오면 오늘 조회 10회를 모두 쓴 것입니다. 한국 시간 자정 이후 다시 시도하거나 앱에서 계속 보세요.</li>
+<li>도구가 보이지 않거나 예전 동작을 하면 연결 설정에서 도구 목록을 새로 고치세요.</li>
+<li>첫 요청이 늦거나 실패하면 몇 초 뒤 한 번 더 시도하세요.</li>
+</ul>
+<h2 id="support">문의</h2><p><a href="https://github.com/tg995115/blue-photo-website/issues/new?template=support.yml">문의 양식</a>을 작성하면 공개 GitHub 이슈로 등록되고 답변은 이슈 댓글로 드립니다. 개인정보는 적지 마세요. Blue Photo는 박주형이 운영하는 독립 팬 사진 아카이브입니다.</p>
+<p><a href="https://app.bluewings.photo/privacy/">개인정보 처리방침</a> · <a href="https://app.bluewings.photo/terms/">이용약관</a></p>
 </article></main>
   ) : (
 <main id="main" className="legal-page container"><article className="legal-content">
@@ -32,7 +39,16 @@ export function PhotoConnectorGuide({ lang }) {
 </dl>
 <h2>Daily allowance</h2>
 <p>Standard accounts share ten photo views per day across connections, resetting at midnight in Korea. Collection searches and preview image requests do not use this allowance. At the limit the connector returns usage and the <a href="https://app.bluewings.photo/download/">app download link</a>. Read get_usage for the connected account’s actual allowance.</p>
-<p><a href="https://app.bluewings.photo/privacy/">Privacy policy</a> · <a href="https://app.bluewings.photo/terms/">Terms and support</a></p>
+<h2>Troubleshooting</h2>
+<ul>
+<li>If sign-in appears again or favorites cannot be changed, reconnect Blue Photo in the chat app's connection settings and approve every requested scope.</li>
+<li>If photo lists stop opening and the limit notice appears, today's ten views are used. Try again after midnight in Korea or continue in the app.</li>
+<li>If tools are missing or behave as before an update, refresh the tool list in the connection settings.</li>
+<li>If the first request is slow or fails, try once more after a few seconds.</li>
+</ul>
+<h2 id="support">Support</h2>
+<p>Submit the <a href="https://github.com/tg995115/blue-photo-website/issues/new?template=support.yml">support form</a>. It files a public GitHub issue and replies are posted as comments, so do not include personal information. Blue Photo is an independent fan photo archive operated by JooHyung Park.</p>
+<p><a href="https://app.bluewings.photo/privacy/">Privacy policy</a> · <a href="https://app.bluewings.photo/terms/">Terms of use</a></p>
 </article></main>
   );
 }

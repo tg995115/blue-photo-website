@@ -4,6 +4,8 @@ export const site = {
   archive: "https://suwon.bluewings.photo/",
   privacy: "/privacy/",
   terms: "/terms/",
+  // Support requests are public GitHub issues filed through the support form.
+  support: "https://github.com/tg995115/blue-photo-website/issues/new?template=support.yml",
   legacyDownload: "https://go.sqd.link/42eb4",
   socialImage: "/assets/app-icon.png",
 };
@@ -81,6 +83,7 @@ export const copy = {
     open: "스토어에서 다운로드",
     privacy: "개인정보 처리방침",
     terms: "이용약관",
+    support: "문의",
     credit: "사진 · 홍준기",
     skip: "본문으로 건너뛰기",
     openTitle: "Blue Photo 앱으로 이동",
@@ -157,6 +160,7 @@ export const copy = {
     open: "Download from the store",
     privacy: "Privacy policy",
     terms: "Terms of use",
+    support: "Support",
     credit: "Photography · JK HONG",
     skip: "Skip to content",
     openTitle: "Opening Blue Photo",
