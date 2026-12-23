@@ -4,7 +4,7 @@
 import { detectPlatform, stores } from "./site.mjs";
 
 export const MEMORY_CARD_ID =
-  /^memory_(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])_[0-9]{4}$/;
+  /^(?:memory_(?:0[1-9]|1[0-2])(?:0[1-9]|[12][0-9]|3[01])_[0-9]{4}|replay_[0-9]{8}_[0-9a-f]{16})$/;
 export const ANDROID_PACKAGE = "photo.bluewings.suwon";
 
 /** The card id from `?m=`, or null when it is missing or malformed. */

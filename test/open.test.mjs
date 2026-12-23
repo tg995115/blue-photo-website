@@ -34,6 +34,17 @@ test("only a well-formed Memory card id is accepted from the address", () => {
   }
 });
 
+test("a replay shared after match week opens its permanent card on both platforms", () => {
+  const id = "replay_20161203_0123456789abcdef";
+  const path = parseOpenPath("?m=" + id);
+  assert.equal(appLink(path), "bluephoto://app/collections/memory/" + id);
+  assert.ok(androidIntent(path).startsWith("intent://app/collections/memory/" + id + "#Intent;"));
+  for (const suffix of ["/foo", "%00", "%23Intent", "a", "&q=photo"]) {
+    assert.equal(parseOpenPath("?m=" + id + suffix), null);
+  }
+  assert.equal(parseMemoryId("?m=" + id.slice(0, -1)), null);
+});
+
 test("app links and intents carry only the validated id and the fixed store destination", () => {
   assert.equal(appLink(parseOpenPath("?m=memory_1110_2019")), "bluephoto://app/collections/memory/memory_1110_2019");
   const intent = androidIntent(parseOpenPath("?m=memory_1110_2019"));
