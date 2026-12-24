@@ -47,6 +47,8 @@ Paths below are relative to `https://app.bluewings.photo/`.
 | --- | --- |
 | `/`, `/index`, `/index.html` | Korean introduction |
 | `/en/` | English introduction |
+| `/connect/`, `/en/connect/` | AI setup guide with shareable sections for Claude and Duet, ChatGPT, Muse, Claude Code, Codex CLI and other MCP apps |
+| `/docs/photo-mcp/`, `/en/docs/photo-mcp/` | Photo MCP tools, authorization, limits and support |
 | `/download/` | Device-aware store redirect |
 | `/download/ios/` | App Store |
 | `/download/android/` | Google Play |

@@ -1084,3 +1084,13 @@ html:lang(ko) .badge-art-android {
   border: 0;
   cursor: pointer;
 }
+
+/* AI connection guide */
+.connect-link {
+  white-space: nowrap;
+  color: var(--blue);
+}
+.connect-link[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}

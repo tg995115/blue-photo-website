@@ -49,7 +49,7 @@ test("every Pages page has working root links, assets and custom-domain metadata
   const pages = (await readdir(root, { recursive: true })).filter((name) =>
     name.endsWith(".html"),
   );
-  assert.equal(pages.length, 25);
+  assert.equal(pages.length, 27);
   for (const route of ["docs/photo-mcp/index.html", "en/docs/photo-mcp/index.html", "support/index.html", "en/support/index.html"])
     assert.ok(pages.includes(route), route);
   for (const name of pages) {
@@ -89,6 +89,31 @@ test("every Pages page has working root links, assets and custom-domain metadata
   const entry = await readFile(join(root, "assets/hero.js"), "utf8");
   for (const [, relative] of entry.matchAll(/import\(["']([^"']+)["']\)/g))
     await access(join(root, "assets", relative));
+});
+
+test("the two setup guides link to the published listings and expose all direct setup options without JavaScript", async () => {
+  const sitemap = await readFile(join(root, "sitemap.xml"), "utf8");
+  for (const [locale, other] of [["", "en/"], ["en/", ""]]) {
+    const page = (dir) => readFile(join(root, locale, dir, "index.html"), "utf8");
+    const [home, guide, docs] = await Promise.all([page(""), page("connect"), page("docs/photo-mcp")]);
+    const link = `href="/${locale}connect/"`;
+    assert.ok(home.includes(link) && docs.includes(link));
+    assert.ok(sitemap.includes(`<loc>${publicUrl}${locale}connect/</loc>`));
+    assert.ok(guide.includes(`href="/${other}connect/"`));
+    assert.ok(guide.includes(`href="/${locale}docs/photo-mcp/"`));
+    const sections = new Map([...guide.matchAll(/<section [^>]*id="([^"]+)"[^>]*>(.*?)<\/section>/gs)]
+      .map(([, id, content]) => [id, content]));
+    for (const id of ["claude", "chatgpt", "muse", "claude-code", "codex", "mcp"]) {
+      assert.ok(guide.includes(`href="#${id}"`) && sections.has(id), id);
+    }
+    assert.ok(sections.get("claude").includes('href="https://claude.ai/directory/blue-photo"'));
+    assert.ok(sections.get("chatgpt").includes('href="https://chatgpt.com/plugins/plugin_asdk_app_6b0716b7eb048191a13663fbece95597"'));
+    const server = "https://bluewings.photo/mcp";
+    assert.ok(sections.get("muse").includes(server));
+    assert.ok(sections.get("claude-code").includes(`claude mcp add --transport http blue-photo ${server}`));
+    assert.ok(sections.get("codex").includes(`codex mcp add blue-photo --url ${server}`));
+    assert.ok(sections.get("mcp").includes(`<code>${server}</code>`));
+  }
 });
 
 test("Pages keeps the tested redirect script, legal files, AdMob record and custom CNAME", async () => {

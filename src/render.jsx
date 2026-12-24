@@ -4,6 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { copy, site, stores } from "./site.mjs";
 import { PhotoConnectorGuide } from "./photo-connector.jsx";
+import { ConnectGuide, guideMeta } from "./connect.jsx";
 import { SupportPage } from "./support.jsx";
 import { LegalDocument, readLegal } from "./legal.jsx";
 import { createBuildConfig } from "./build-config.mjs";
@@ -70,6 +71,10 @@ function Header({ lang, route }) {
     <header className="site-header container">
       <Brand lang={lang} />
       <nav aria-label={lang === "ko" ? "주요 메뉴" : "Main navigation"}>
+        <a className="connect-link" href={pathFor(`${prefix(lang)}${site.connect}`)}
+          aria-current={localeRoute === site.connect ? "page" : undefined}>
+          {t.connect}
+        </a>
         <a className="archive-link" href={site.archive}>
           {t.archive}
         </a>
@@ -354,6 +359,8 @@ function Document({
   if (legal) {
     title = legal.title;
     description = legal.title;
+  } else if (kind === "connect") {
+    ({ title, description } = guideMeta[lang]);
   } else if (kind === "photo-connector") {
     title = lang === "ko" ? "Blue Photo 사진 커넥터 가이드" : "Blue Photo connector guide";
     description = title;
@@ -413,6 +420,7 @@ function Document({
         <link rel="icon" type="image/jpeg" href={asset("app-icon.jpg")} />
         <link rel="apple-touch-icon" href={asset("app-icon.jpg")} />
         <link rel="stylesheet" href={asset("site.css")} />
+        {kind === "connect" && <link rel="stylesheet" href={asset("connect.css")} />}
         {buildConfig.gaMeasurementId && (
           <>
             <script
@@ -436,6 +444,7 @@ function Document({
         )}
         {kind === "open" && <script type="module" src={asset("open.js")} />}
         {kind === "support" && <script type="module" src={asset("support.js")} />}
+        {kind === "connect" && <script type="module" src={asset("connect.js")} />}
       </head>
       <body>
         {kind !== "open" && kind !== "promo" && (
@@ -448,8 +457,10 @@ function Document({
         )}
         {legal ? (
           <LegalDocument document={legal} lang={lang} pathFor={pathFor} />
+        ) : kind === "connect" ? (
+          <ConnectGuide lang={lang} pathFor={(path) => pathFor(prefix(lang) + path)} />
         ) : kind === "photo-connector" ? (
-          <PhotoConnectorGuide lang={lang} />
+          <PhotoConnectorGuide lang={lang} guideUrl={pathFor(prefix(lang) + site.connect)} />
         ) : kind === "support" ? (
           <SupportPage lang={lang} />
         ) : kind === "landing" ? (
@@ -475,6 +486,7 @@ for (const lang of ["ko", "en"]) {
   routes.push({ route: `${base}/`, lang });
   routes.push({ route: `${base}/index/`, lang, canonical: `${base}/` });
   routes.push({ route: `${base}/download/`, lang, kind: "download" });
+  routes.push({ route: base + site.connect, lang, kind: "connect" });
   routes.push({ route: `${base}/docs/photo-mcp/`, lang, kind: "photo-connector" });
   routes.push({ route: `${base}/support/`, lang, kind: "support" });
   // The shared link carries no language; the script chooses the text from the visitor's browser.
@@ -513,7 +525,7 @@ for (const page of routes) {
 }
 await writeFile(
   join(outputDir, "sitemap.xml"),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", "/en/", "/privacy/", "/terms/", "/en/privacy/", "/en/terms/"].map((path) => `<url><loc>${absoluteUrl(path)}</loc></url>`).join("")}</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", "/en/", site.connect, "/en" + site.connect, "/privacy/", "/terms/", "/en/privacy/", "/en/terms/"].map((path) => `<url><loc>${absoluteUrl(path)}</loc></url>`).join("")}</urlset>\n`,
 );
 await writeFile(
   join(outputDir, "robots.txt"),
