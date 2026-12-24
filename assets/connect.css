@@ -1,0 +1,302 @@
+.connect-page {
+  max-width: 990px;
+  padding-bottom: 72px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.connect-intro,
+.service-heading,
+.connect-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.connect-intro {
+  justify-content: space-between;
+  padding: 44px 0 46px;
+  border-bottom: 1px solid var(--line);
+}
+.connect-intro h1 {
+  margin: 12px 0 14px;
+  font-size: clamp(32px, 4vw, 45px);
+  line-height: 1.25;
+  letter-spacing: -.045em;
+}
+.connect-intro h1 span,
+.connect-links a {
+  color: var(--blue);
+}
+.connect-intro p:last-child {
+  max-width: 505px;
+  font-size: 17px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+/* Three frames from the library image already used on the home page. */
+.photo-stack {
+  position: relative;
+  flex: 0 0 300px;
+  height: 136px;
+}
+.photo-stack span {
+  position: absolute;
+  border-radius: 9px;
+  border: 5px solid white;
+  box-shadow: 0 6px 20px #102d6728;
+  width: 175px;
+  height: 119px;
+  background: url("library.jpg") no-repeat 3.1% 45.8% / 324% auto;
+  transform: rotate(-12deg);
+  left: 4px;
+  top: 8px;
+}
+.photo-stack span:nth-child(2) {
+  transform: rotate(11deg);
+  left: 116px;
+  background-position: 96.8% 57%;
+}
+.photo-stack span:last-child {
+  left: 61px;
+  top: 24px;
+  transform: rotate(-3deg);
+  background-position: 60% 68%;
+}
+.connect-body {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 86px);
+  margin-top: 40px;
+}
+.service-menu {
+  display: grid;
+  gap: 4px;
+  align-self: start;
+}
+.service-menu p {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 4px 14px 10px;
+}
+.service-menu a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 8px;
+}
+.service-menu a:hover {
+  background-color: #f5f7fa;
+}
+.service-menu a[aria-current] {
+  background-color: #eaf1ff;
+  color: var(--blue);
+}
+.service-menu a[aria-current]::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.service-guide {
+  scroll-margin-top: 32px;
+  padding-bottom: 32px;
+}
+.service-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 46px;
+}
+.service-heading h2 {
+  font-size: 29px;
+  letter-spacing: -.035em;
+}
+.service-heading .button {
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 15px;
+}
+.service-heading .button span {
+  font-size: 18px;
+  line-height: 1;
+}
+.service-guide ol {
+  display: grid;
+  gap: 16px;
+  padding-left: 24px;
+  margin: 24px 0 0;
+  line-height: 1.65;
+}
+.service-guide li {
+  padding-left: 6px;
+}
+.service-guide li::marker {
+  color: var(--blue);
+  font-weight: 700;
+}
+.service-note, .service-guide details {
+  margin-top: 18px;
+  font-size: 15px;
+}
+.service-note {
+  color: #47566d;
+  padding-left: 15px;
+  border-left: 3px solid #b0c8fc;
+}
+.first-prompt, .connect-faq {
+  border-top: 1px solid var(--line);
+  padding: 26px 0 32px;
+}
+.first-prompt h2, .connect-faq h2 {
+  font-size: 21px;
+  letter-spacing: -.025em;
+  margin-bottom: 16px;
+}
+.copy-line {
+  background-color: #f4f7fc;
+  padding: 10px 10px 10px 18px;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 10px;
+  line-height: 1.6;
+  font-size: 15px;
+  margin-top: 10px;
+}
+.copy-line > :first-child {
+  min-width: 0;
+  user-select: all;
+  -webkit-user-select: all;
+}
+.copy-line code {
+  font-size: 14px;
+  word-break: normal;
+}
+.copy-line button:focus-visible, .connect-page summary:focus-visible {
+  outline: 3px solid #1470ff;
+  outline-offset: 3px;
+}
+.copy-line button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #dce3ee;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--blue);
+  min-height: 44px;
+  padding: 8px 11px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.copy-line button:not([hidden]):hover {
+  border-color: var(--blue);
+}
+.connect-page summary {
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.connect-page summary::marker {
+  color: var(--blue);
+}
+.connect-faq details {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.connect-page details p {
+  color: var(--muted);
+  margin-top: 10px;
+  font-size: 15px;
+}
+.connect-links {
+  font-size: 14px;
+  font-weight: 600;
+  flex-wrap: wrap;
+}
+.connect-links a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 900px) {
+  .photo-stack {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .connect-intro {
+    padding: 18px 0 20px;
+  }
+  .connect-intro p:last-child {
+    font-size: 16px;
+  }
+  .connect-body {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 18px;
+    gap: 22px;
+  }
+  .service-menu {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .service-menu p {
+    grid-column: 1 / -1;
+    padding: 0 0 4px;
+  }
+  .service-menu a {
+    justify-content: center;
+    padding: 8px 2px;
+    font-size: 13px;
+    border: 1px solid var(--line);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .service-menu a[aria-current] {
+    border-color: #91afef;
+  }
+  .service-menu a[aria-current]::after {
+    display: none;
+  }
+  .service-heading h2 {
+    font-size: 25px;
+  }
+  .service-heading .button {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .service-guide ol {
+    margin-top: 18px;
+    gap: 12px;
+  }
+  .copy-line {
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 6px;
+  }
+  .copy-line button {
+    margin-left: auto;
+  }
+}
+@media (max-width: 380px) {
+  .connect-intro h1 {
+    font-size: 28px;
+    text-wrap: balance;
+  }
+  .service-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .copy-line code {
+    font-size: 13px;
+  }
+}
