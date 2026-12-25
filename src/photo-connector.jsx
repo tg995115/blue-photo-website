@@ -13,8 +13,13 @@ export function PhotoConnectorGuide({ lang, guideUrl }) {
 <dt><code>get_photo</code></dt><dd>공개 사진의 정확한 photoId로 상세를 엽니다. 성공한 호출은 1회 차감되며, 이미지 요청 시 미리보기 제공 가능 여부를 확인합니다.</dd>
 <dt><code>get_usage</code></dt><dd>빈 객체로 used, limit, resetsAt를 조회합니다. 횟수 차감은 없습니다.</dd>
 <dt><code>set_photo_favorite</code></dt><dd>사용자가 하트를 누르거나 명시적으로 요청한 사진에 대해 photoId와 원하는 isFavorited 값을 보냅니다. 변경된 상태가 반환되며 같은 요청을 반복해도 결과는 같습니다. 횟수 차감은 없습니다.</dd>
+<dt><code>submit_feedback</code></dt>
+<dd>사용자가 명시적으로 요청하거나 동의한 경우에만 문제나 개선 의견을 보냅니다. 채팅 서비스에 따라 이 도구가 보이지 않을 수 있습니다. GitHub 계정은 필요 없으며 사진 조회 횟수는 차감되지 않습니다.</dd>
+<dd>도구나 기능(<code>endpoint</code>), 문제 유형(<code>type</code>), 하려던 작업(<code>goal</code>), 겪은 문제(<code>message</code>)를 간단히 적으세요. 개선 제안은 <code>suggestion</code>에 담을 수 있습니다. 대화 원문, 개인정보, 검색어, 사진 ID, 링크, 인증정보는 제외하세요.</dd>
+<dd>Blue Photo가 제보를 저장하고 같은 문제를 비공개 GitHub 이슈 하나로 모아 검토합니다. 한국 시간 기준 하루에 최대 5개 주제를 보낼 수 있습니다. 같은 날 같은 연결에서 동일한 제보를 다시 보내면 한 번만 집계합니다.</dd>
 </dl><h2>하루 조회 한도</h2><p>비회원과 일반 회원은 하루 10회, Premium 회원은 50회까지 사진 목록과 상세를 조회할 수 있습니다. 로그인하면 모든 연결에서 계정 한도를 공유합니다. 한국 시간 자정에 초기화되며 컬렉션 검색과 미리보기 이미지 요청은 차감하지 않습니다. 한도에 도달하면 사용량과 <a href="https://app.bluewings.photo/download/">앱 다운로드 링크</a>가 표시됩니다. 남은 횟수는 <code>get_usage</code>로 확인하세요.</p>
 <h2>문제 해결</h2><ul>
+<li>선수 컬렉션에서 상대 팀을 찾으려면 <code>collectionId</code>를 유지하고 팀 이름을 <code>query</code>에 넣으세요. <code>opponent</code>는 지원하지 않습니다. 검색어가 일치하더라도 실제 상대 팀은 경기 정보를 보고 확인하세요.</li>
 <li>로그인 창이 다시 뜨거나 즐겨찾기를 바꿀 수 없으면 채팅 서비스의 연결 설정에서 Blue Photo를 다시 연결하고 요청된 권한에 모두 동의하세요.</li>
 <li>조회 한도에 도달하면 한국 시간 자정 이후 다시 시도하거나 앱에서 계속 보세요.</li>
 <li>도구가 보이지 않거나 예전 동작을 하면 연결 설정에서 도구 목록을 새로 고치세요.</li>
@@ -38,11 +43,16 @@ export function PhotoConnectorGuide({ lang, guideUrl }) {
 <dt><code>get_photo</code></dt><dd>Open one published photo using its exact photoId. Each successful call consumes one view. Preview availability is checked when the image is requested.</dd>
 <dt><code>get_usage</code></dt><dd>Call with an empty object to read used, limit and resetsAt. This does not consume a view.</dd>
 <dt><code>set_photo_favorite</code></dt><dd>Set photoId and the desired boolean isFavorited only after the user selects a heart or explicitly requests the change. The tool returns the resulting favorite state. Repeating the same write is idempotent and does not consume a view.</dd>
+<dt><code>submit_feedback</code></dt>
+<dd>Send a problem report or suggestion only when the user explicitly requests or approves it. Availability varies by chat service. No GitHub account is needed, and sending feedback does not use a photo view.</dd>
+<dd>Include the affected tool or feature (<code>endpoint</code>), category (<code>type</code>), intended task (<code>goal</code>) and problem (<code>message</code>). You can add a <code>suggestion</code>. Omit chat text, personal data, search terms, photo IDs, links and credentials.</dd>
+<dd>Blue Photo stores reports and groups matching ones into a single private GitHub issue for review. You can report up to five topics per day, resetting at midnight in Korea. Repeating the same report on the same connection that day counts once.</dd>
 </dl>
 <h2>Daily allowance</h2>
 <p>Guests and standard accounts get 10 daily views. Premium accounts get 50. Signed-in services share one allowance per account. It resets at midnight in Korea. Collection searches and preview image requests do not use this allowance. At the limit the connector returns usage and the <a href="https://app.bluewings.photo/download/">app download link</a>. Call <code>get_usage</code> to check the remaining views.</p>
 <h2>Troubleshooting</h2>
 <ul>
+<li>To look for an opponent in a player collection, keep <code>collectionId</code> and put the team name in <code>query</code>. The <code>opponent</code> filter is unsupported. Check the match details to confirm the opponent because a keyword can match other photo information.</li>
 <li>If sign-in appears again or favorites cannot be changed, reconnect Blue Photo in the chat app's connection settings and approve every requested scope.</li>
 <li>If you reach your daily limit, try again after midnight in Korea or continue in the app.</li>
 <li>If tools are missing or behave as before an update, refresh the tool list in the connection settings.</li>
