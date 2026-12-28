@@ -1061,7 +1061,10 @@ html:lang(ko) .badge-art-android {
 .play-offer .text-link { margin-top: 16px; }
 [data-open-page]:has(.play-offer:not([hidden])) { padding-block: 24px; }
 [data-open-page]:has(.play-offer:not([hidden])) .download-icon { width: 64px; margin-bottom: 4px; border-radius: 15px; }
-[data-open-page]:has(.play-offer:not([hidden])) > p { white-space: pre-line; font-size: 15px; }
+[data-apple-redeem][hidden] { display: none; }
+[data-apple-redeem] { border: 0; font-family: inherit; cursor: pointer; }
+[data-promotion-status] { white-space: pre-line; }
+[data-open-page]:has(.play-offer:not([hidden])) > p { font-size: 15px; }
 .support-note {
   color: var(--muted);
 }
