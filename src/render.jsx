@@ -265,7 +265,7 @@ function PlayCodeGuide({ lang }) {
         <li {...text("playOfferRedeem")} />
         <li><strong {...text("playOfferCheck")} /></li>
       </ol>
-      <p className="promo-note" {...text("bluewingsOfferTerms")} />
+      <p className="promo-note" {...text("playOfferTerms")} />
       <a className="button primary" data-open-premium hidden {...text("playOfferOpen")} />
       <a className="text-link" href={stores.android.url} {...text("playOfferInstall")} />
     </section>
@@ -318,6 +318,8 @@ function OpenInApp({ lang, promotion = false }) {
           <button className="button primary" type="submit" data-ko={copy.ko.openButton} data-en={copy.en.openButton}>{t.openButton}</button>
           <p className="download-help" data-ko={copy.ko.promoManualHelp} data-en={copy.en.promoManualHelp}>{t.promoManualHelp}</p>
         </form>
+        <button type="button" className="button primary" data-apple-redeem hidden
+          data-ko={copy.ko.promoIosAction} data-en={copy.en.promoIosAction}>{t.promoIosAction}</button>
         <PlayCodeGuide lang={lang} />
       </> : <>
       <a

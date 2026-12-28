@@ -52,10 +52,9 @@ export function promotionAndroidIntent(code, fallback) {
 export function planPromotion({ code, userAgent = "", platform = "", maxTouchPoints = 0 }) {
   if (!validPromotionCode(code)) return { action: "none" };
   const os = detectPlatform({ userAgent, platform, maxTouchPoints });
-  if (os !== "ios" && isBluewingsOffer(code)) return { action: "play-code", onAndroid: os === "android" };
-  if (os === "android") return { action: "android-intent" };
+  if (os === "android") return { action: isBluewingsOffer(code) ? "play-code" : "android-intent" };
   if (os === "ios") return /KAKAOTALK/i.test(userAgent)
     ? { action: "kakao-external" }
-    : { action: "ios-scheme" };
+    : { action: isBluewingsOffer(code) ? "apple-redeem" : "ios-scheme" };
   return { action: "none" };
 }

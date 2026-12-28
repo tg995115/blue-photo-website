@@ -16,14 +16,14 @@ function page({ search = "?code=EXAMPLE", navigator = ios, pathname = "/promo/",
   const status = { textContent: "" }, icon = {}, heading = {};
   const input = { value: "", listeners: new Map(), addEventListener: (event, handler) => input.listeners.set(event, handler) };
   const form = { addEventListener: (_, handler) => { form.submit = handler; } };
-  const copy = {}, feedback = {}, open = { hidden: true };
+  const copy = {}, feedback = {}, open = { hidden: true }, redeem = { hidden: true };
   const guide = { hidden: true, querySelector: key =>
     ({ "[data-copy]": copy, "[data-copy-status]": feedback, "[data-open-premium]": open })[key] };
   const translated = { dataset: { ko: "한국어", en: "English" }, textContent: "" };
   const main = { dataset: { opening: "opening", invalidCode: "invalid", phoneRequired: "phone",
     downloadPath: pathname.startsWith("/en/") ? "/en/download/" : "/download/", ...messages },
     querySelector: selector => ({ "[data-promotion-form]": form, "[data-promotion-code]": input,
-      "[data-play-offer]": guide, h1: heading, "[data-promotion-status]": status })[selector] };
+      "[data-play-offer]": guide, "[data-apple-redeem]": redeem, h1: heading, "[data-promotion-status]": status })[selector] };
   const document = { hidden: false, documentElement: {},
     querySelector: selector => selector === "[data-promotion]" ? main : icon,
     querySelectorAll: () => [translated],
@@ -36,7 +36,7 @@ function page({ search = "?code=EXAMPLE", navigator = ios, pathname = "/promo/",
     setTimeout: (handler, delay) => { timers.push({ handler, delay }); return timers.length; } };
   mountPromotionPage({ document, window, navigator, background: background ?? (args => backgrounds.push(args)) });
   return { events, visits, timers, backgrounds, status, document, translated, icon, window, input, form, cleared,
-    guide, copy, open, feedback, heading };
+    guide, copy, open, feedback, heading, redeem };
 }
 
 test("only one bounded plain code and an optional preview flag are accepted", () => {
@@ -119,18 +119,18 @@ test("the Play custom code stays on the guide and opens ordinary Premium without
   const fallback = download({ search, navigator: android });
   assert.deepEqual(fallback.visits, [stores.android.url]);
   assert.equal(fallback.anchors[1].href, "/download/android/");
-  const desktop = page({ search, navigator: { userAgent: "Windows NT", language: "en" } });
-  assert.equal(desktop.guide.hidden, false);
-  assert.equal(desktop.open.hidden, true);
-  await desktop.copy.onclick();
-  assert.match(desktop.feedback.textContent, /select and copy/);
+  const noClipboard = page({ search, navigator: { ...android, language: "en" } });
+  await noClipboard.copy.onclick();
+  assert.match(noClipboard.feedback.textContent, /select and copy/);
   const apple = page({ search });
   assert.equal(apple.guide.hidden, true);
-  assert.deepEqual(apple.visits, ["bluephoto://app/premium?code=BLUEWINGSME"]);
+  assert.deepEqual(apple.visits, ["https://apps.apple.com/redeem?ctx=offercodes&id=6801591787&code=BLUEWINGSME"]);
+  assert.equal(apple.form.hidden, true);
+  assert.equal(apple.timers.length, 0);
   assert.match(download({ search, navigator: ios }).visits[0], /apps\.apple\.com\/redeem\?.*code=BLUEWINGSME$/);
 });
 
-test("Bluewings.me shows the same localized offer on both platforms and clears it for other codes", () => {
+test("Bluewings.me shares trial details but only offers the relevant store controls", () => {
   for (const lang of ["ko", "en"]) {
     const search = "?code=BLUEWINGSME&preview=1";
     const apple = page({ search, navigator: { ...ios, language: lang } });
@@ -139,15 +139,32 @@ test("Bluewings.me shows the same localized offer on both platforms and clears i
     assert.equal(apple.document.title, t.bluewingsOfferTitle);
     assert.equal(play.document.title, apple.document.title);
     assert.equal(apple.heading.textContent, play.heading.textContent);
-    assert.equal(play.status.textContent, t.bluewingsOfferLimit);
-    assert.equal(apple.status.textContent, [play.status.textContent, t.bluewingsOfferTerms, "opening"].join("\n"));
+    assert.equal(play.status.textContent, [t.bluewingsOfferLimit, t.bluewingsOfferTerms].join("\n"));
+    assert.equal(apple.status.textContent, play.status.textContent);
+    assert.equal(apple.guide.hidden, true);
+    assert.equal(play.guide.hidden, false);
     assert.deepEqual(apple.visits, []);
     assert.deepEqual(play.visits, []);
-    apple.input.value = "ANOTHER";
-    apple.form.submit({ preventDefault() {} });
-    assert.equal(apple.document.title, t.promoOpeningTitle);
-    assert.equal(apple.status.textContent, "opening");
-    assert.deepEqual(apple.visits, ["bluephoto://app/premium?code=ANOTHER"]);
+    assert.equal(play.redeem.hidden, true);
+    assert.equal(apple.redeem.hidden, false);
+    apple.redeem.onclick();
+    assert.deepEqual(apple.visits, [promotionInstallURL("BLUEWINGSME", "ios")]);
+  }
+});
+
+test("Bluewings.me directs desktop and preview crawlers to a phone without showing a store code", () => {
+  for (const userAgent of ["Windows NT", "Mozilla/5.0 (Macintosh)", "Android preview bot"]) {
+    for (const language of ["ko", "en"]) {
+      const t = copy[language];
+      const desktop = page({ search: "?code=BLUEWINGSME", navigator: { userAgent, language } });
+      assert.equal(desktop.status.textContent, [t.bluewingsOfferLimit, t.bluewingsOfferTerms, t.bluewingsOfferMobile].join("\n"));
+      assert.equal(desktop.guide.hidden, true);
+      assert.equal(desktop.redeem.hidden, true);
+      assert.equal(desktop.form.hidden, true);
+      assert.equal(desktop.copy.onclick, undefined);
+      assert.deepEqual(desktop.visits, []);
+      assert.equal(desktop.timers.length, 0);
+    }
   }
 });
 
@@ -161,12 +178,25 @@ test("the numeric Play alias uses the shared Apple code on iOS and only copies t
   assert.equal(guide.open.href, page({ search: "?code=BLUEWINGSME", navigator: android }).open.href);
   assert.deepEqual(download({ search, navigator: android }).visits, [stores.android.url]);
   const apple = page({ search });
-  apple.timers[0].handler();
-  assert.deepEqual(apple.visits, ["bluephoto://app/premium?code=BLUEWINGSME", "/download/?code=BLUEWINGSME"]);
-  assert.equal(download({ search, navigator: ios }).visits[0], promotionInstallURL("BLUEWINGSME", "ios"));
-  apple.input.value = "bluew1ngsme";
-  apple.form.submit({ preventDefault() {} });
-  assert.equal(apple.visits.at(-1), "bluephoto://app/premium?code=BLUEWINGSME");
+  const redemption = promotionInstallURL("BLUEWINGSME", "ios");
+  assert.deepEqual(apple.visits, [redemption]);
+  assert.equal(download({ search, navigator: ios }).visits[0], redemption);
+  const manual = page({ search: "" });
+  manual.input.value = "bluew1ngsme";
+  manual.form.submit({ preventDefault() {} });
+  assert.deepEqual(manual.visits, [redemption]);
+});
+
+test("Bluewings.me opens Apple directly on iPad and keeps Kakao's external browser handoff", () => {
+  const search = "?code=BLUEWINGSME";
+  const ipad = page({ search, navigator: { userAgent: "Macintosh", platform: "MacIntel", maxTouchPoints: 5 } });
+  const redemption = promotionInstallURL("BLUEWINGSME", "ios");
+  assert.deepEqual(ipad.visits, [redemption]);
+  const kakao = page({ search, navigator: { ...ios, userAgent: ios.userAgent + " KAKAOTALK" } });
+  assert.deepEqual(kakao.visits, ["kakaotalk://web/openExternal?url=" +
+    encodeURIComponent("https://app.bluewings.photo/promo/" + search)]);
+  kakao.redeem.onclick();
+  assert.equal(kakao.visits.at(-1), redemption);
 });
 
 test("preview, malformed links, bots and desktops do not navigate or schedule fallbacks", () => {
