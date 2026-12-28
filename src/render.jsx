@@ -258,6 +258,7 @@ function PlayCodeGuide({ lang }) {
         <code>{playCustomCode}</code>
         <button type="button" data-copy {...text("promoCopy")} />
       </div>
+      <p className="promo-copy-status" {...text("playOfferHint")} />
       <p className="promo-copy-status" role="status" data-copy-status />
       <ol>
         <li {...text("playOfferStart")} />

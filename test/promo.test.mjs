@@ -115,7 +115,7 @@ test("the Play custom code stays on the guide and opens ordinary Premium without
   assert.equal(guide.open.href, "intent://app/premium#Intent;scheme=bluephoto;package=photo.bluewings.suwon;" +
     "S.browser_fallback_url=" + encodeURIComponent(stores.android.url) + ";end");
   await guide.copy.onclick();
-  assert.equal(copied, "BLUEWINGSME");
+  assert.equal(copied, "BLUEW1NGSME");
   const fallback = download({ search, navigator: android });
   assert.deepEqual(fallback.visits, [stores.android.url]);
   assert.equal(fallback.anchors[1].href, "/download/android/");
@@ -126,8 +126,26 @@ test("the Play custom code stays on the guide and opens ordinary Premium without
   assert.match(desktop.feedback.textContent, /select and copy/);
   const apple = page({ search });
   assert.equal(apple.guide.hidden, true);
-  assert.deepEqual(apple.visits, ["bluephoto://app/premium?code=BlueWingsMe"]);
-  assert.match(download({ search, navigator: ios }).visits[0], /apps\.apple\.com\/redeem\?.*code=BlueWingsMe$/);
+  assert.deepEqual(apple.visits, ["bluephoto://app/premium?code=BLUEWINGSME"]);
+  assert.match(download({ search, navigator: ios }).visits[0], /apps\.apple\.com\/redeem\?.*code=BLUEWINGSME$/);
+});
+
+test("the numeric Play alias uses the shared Apple code on iOS and only copies the digit on Android", async () => {
+  const search = "?code=BLUEW1NGSME";
+  let copied;
+  const guide = page({ search, navigator: { ...android, clipboard: { writeText: text => { copied = text; } } } });
+  assert.deepEqual(guide.visits, []);
+  await guide.copy.onclick();
+  assert.equal(copied, "BLUEW1NGSME");
+  assert.equal(guide.open.href, page({ search: "?code=BLUEWINGSME", navigator: android }).open.href);
+  assert.deepEqual(download({ search, navigator: android }).visits, [stores.android.url]);
+  const apple = page({ search });
+  apple.timers[0].handler();
+  assert.deepEqual(apple.visits, ["bluephoto://app/premium?code=BLUEWINGSME", "/download/?code=BLUEWINGSME"]);
+  assert.equal(download({ search, navigator: ios }).visits[0], promotionInstallURL("BLUEWINGSME", "ios"));
+  apple.input.value = "bluew1ngsme";
+  apple.form.submit({ preventDefault() {} });
+  assert.equal(apple.visits.at(-1), "bluephoto://app/premium?code=BLUEWINGSME");
 });
 
 test("preview, malformed links, bots and desktops do not navigate or schedule fallbacks", () => {

@@ -3,24 +3,26 @@ import { detectPlatform, stores } from "./site.mjs";
 
 export const validPromotionCode = (code) => typeof code === "string" && /^[A-Za-z0-9]{1,64}$/.test(code);
 
-// Play custom codes are entered in checkout, never passed to the app's offer resolver.
-export const playCustomCode = "BLUEWINGSME";
-const isPlayCustomCode = code => code.toUpperCase() === playCustomCode;
+// The shared link and Apple use I. Google Play saved the checkout code with a digit 1.
+const sharedCode = "BLUEWINGSME";
+export const playCustomCode = "BLUEW1NGSME";
+const isPlayCustomCode = code => [sharedCode, playCustomCode].includes(code.toUpperCase());
+const linkCode = code => isPlayCustomCode(code) ? sharedCode : code;
 
 export function parsePromotionCode(search) {
   if (typeof search !== "string" || !/^\?(?:code=[A-Za-z0-9]{1,64}(?:&preview=1)?|preview=1&code=[A-Za-z0-9]{1,64})$/.test(search)) return null;
-  return new URLSearchParams(search).get("code");
+  return linkCode(new URLSearchParams(search).get("code"));
 }
 
 export function promotionAppLink(code) {
-  return validPromotionCode(code) ? `bluephoto://app/premium?code=${code}` : null;
+  return validPromotionCode(code) ? `bluephoto://app/premium?code=${linkCode(code)}` : null;
 }
 
 export function promotionInstallURL(code, platform) {
   if (!validPromotionCode(code)) return null;
   if (platform === "ios") {
     const url = new URL("https://apps.apple.com/redeem");
-    url.search = new URLSearchParams({ ctx: "offercodes", id: "6801591787", code });
+    url.search = new URLSearchParams({ ctx: "offercodes", id: "6801591787", code: linkCode(code) });
     return url.href;
   }
   if (platform === "android") {
@@ -37,7 +39,7 @@ export function promotionDownloadURL(code, downloadPath, platform = null) {
     !/^\/(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*download\/$/.test(downloadPath) ||
     platform !== null && !Object.hasOwn(stores, platform)) return null;
   if (platform === "android" && isPlayCustomCode(code)) return `${downloadPath}android/`;
-  return `${downloadPath}${platform === null ? "" : `${platform}/`}?code=${code}`;
+  return `${downloadPath}${platform === null ? "" : `${platform}/`}?code=${linkCode(code)}`;
 }
 
 export function promotionAndroidIntent(code, fallback) {
