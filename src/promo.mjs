@@ -1,7 +1,8 @@
 import { mountBackground } from "./open-background.mjs";
 import { kakaoOpenExternal, pageLanguage } from "./open-link.mjs";
 import { slogans } from "./slogans.mjs";
-import { parsePromotionCode, planPromotion, promotionAppLink, promotionAndroidIntent,
+import { copy, stores } from "./site.mjs";
+import { parsePromotionCode, planPromotion, playCustomCode, promotionAppLink, promotionAndroidIntent,
   promotionDownloadURL, validPromotionCode } from "./promo-link.mjs";
 
 export function mountPromotionPage({ document, window, navigator, background = mountBackground }) {
@@ -44,6 +45,29 @@ export function mountPromotionPage({ document, window, navigator, background = m
     }
     let arrival = planPromotion({ code, userAgent: navigator.userAgent, platform: navigator.platform,
       maxTouchPoints: navigator.maxTouchPoints });
+    if (arrival.action === "play-code") {
+      const t = copy[language];
+      const guide = page.querySelector("[data-play-offer]");
+      form.hidden = true;
+      document.title = page.querySelector("h1").textContent = t.playOfferTitle;
+      status.textContent = t.playOfferLimit;
+      guide.hidden = false;
+      guide.querySelector("[data-copy]").onclick = async () => {
+        const feedback = guide.querySelector("[data-copy-status]");
+        try {
+          await navigator.clipboard.writeText(playCustomCode);
+          feedback.textContent = t.promoCopied;
+        } catch {
+          feedback.textContent = t.promoCopyFailed;
+        }
+      };
+      if (arrival.onAndroid) {
+        const link = guide.querySelector("[data-open-premium]");
+        link.href = promotionAndroidIntent(playCustomCode, stores.android.url);
+        link.hidden = false;
+      }
+      return;
+    }
     if (manual && arrival.action === "none") arrival = { action: "app-scheme" };
     status.textContent = message(arrival.action === "none" ? "phoneRequired" : "opening");
     if (preview) return;

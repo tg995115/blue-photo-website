@@ -16,11 +16,14 @@ function page({ search = "?code=EXAMPLE", navigator = ios, pathname = "/promo/",
   const status = { textContent: "" }, icon = {};
   const input = { value: "", listeners: new Map(), addEventListener: (event, handler) => input.listeners.set(event, handler) };
   const form = { addEventListener: (_, handler) => { form.submit = handler; } };
+  const copy = {}, feedback = {}, open = { hidden: true };
+  const guide = { hidden: true, querySelector: key =>
+    ({ "[data-copy]": copy, "[data-copy-status]": feedback, "[data-open-premium]": open })[key] };
   const translated = { dataset: { ko: "한국어", en: "English" }, textContent: "" };
   const main = { dataset: { opening: "opening", invalidCode: "invalid", phoneRequired: "phone",
     downloadPath: pathname.startsWith("/en/") ? "/en/download/" : "/download/", ...messages },
-    querySelector: selector => selector === "[data-promotion-form]" ? form :
-      selector === "[data-promotion-code]" ? input : status };
+    querySelector: selector => ({ "[data-promotion-form]": form, "[data-promotion-code]": input,
+      "[data-play-offer]": guide, h1: {}, "[data-promotion-status]": status })[selector] };
   const document = { hidden: false, documentElement: {},
     querySelector: selector => selector === "[data-promotion]" ? main : icon,
     querySelectorAll: () => [translated],
@@ -32,7 +35,8 @@ function page({ search = "?code=EXAMPLE", navigator = ios, pathname = "/promo/",
     clearTimeout: timer => cleared.push(timer),
     setTimeout: (handler, delay) => { timers.push({ handler, delay }); return timers.length; } };
   mountPromotionPage({ document, window, navigator, background: background ?? (args => backgrounds.push(args)) });
-  return { events, visits, timers, backgrounds, status, document, translated, icon, window, input, form, cleared };
+  return { events, visits, timers, backgrounds, status, document, translated, icon, window, input, form, cleared,
+    guide, copy, open, feedback };
 }
 
 test("only one bounded plain code and an optional preview flag are accepted", () => {
@@ -98,6 +102,32 @@ test("Android uses the intent's download fallback; Kakao hands the same validate
   assert.equal(play.timers.length, 0);
   const kakao = page({ navigator: { ...ios, userAgent: `${ios.userAgent} KAKAOTALK` } });
   assert.equal(kakao.visits[0], "kakaotalk://web/openExternal?url=" + encodeURIComponent("https://app.bluewings.photo/promo/?code=EXAMPLE"));
+});
+
+test("the Play custom code stays on the guide and opens ordinary Premium without a referrer", async () => {
+  let copied;
+  const search = "?code=BlueWingsMe";
+  const guide = page({ search, navigator: { ...android, clipboard: { writeText: text => { copied = text; } } } });
+  assert.deepEqual(guide.visits, []);
+  assert.equal(guide.guide.hidden, false);
+  assert.equal(guide.form.hidden, true);
+  assert.equal(guide.open.hidden, false);
+  assert.equal(guide.open.href, "intent://app/premium#Intent;scheme=bluephoto;package=photo.bluewings.suwon;" +
+    "S.browser_fallback_url=" + encodeURIComponent(stores.android.url) + ";end");
+  await guide.copy.onclick();
+  assert.equal(copied, "BLUEWINGSME");
+  const fallback = download({ search, navigator: android });
+  assert.deepEqual(fallback.visits, [stores.android.url]);
+  assert.equal(fallback.anchors[1].href, "/download/android/");
+  const desktop = page({ search, navigator: { userAgent: "Windows NT", language: "en" } });
+  assert.equal(desktop.guide.hidden, false);
+  assert.equal(desktop.open.hidden, true);
+  await desktop.copy.onclick();
+  assert.match(desktop.feedback.textContent, /select and copy/);
+  const apple = page({ search });
+  assert.equal(apple.guide.hidden, true);
+  assert.deepEqual(apple.visits, ["bluephoto://app/premium?code=BlueWingsMe"]);
+  assert.match(download({ search, navigator: ios }).visits[0], /apps\.apple\.com\/redeem\?.*code=BlueWingsMe$/);
 });
 
 test("preview, malformed links, bots and desktops do not navigate or schedule fallbacks", () => {

@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { copy, site, stores } from "./site.mjs";
+import { playCustomCode } from "./promo-link.mjs";
 import { PhotoConnectorGuide } from "./photo-connector.jsx";
 import { ConnectGuide, guideMeta } from "./connect.jsx";
 import { SupportPage } from "./support.jsx";
@@ -249,6 +250,27 @@ function Download({ lang, platform }) {
   );
 }
 
+function PlayCodeGuide({ lang }) {
+  const text = key => ({ "data-ko": copy.ko[key], "data-en": copy.en[key], children: copy[lang][key] });
+  return (
+    <section className="play-offer" data-play-offer hidden>
+      <div className="promo-code">
+        <code>{playCustomCode}</code>
+        <button type="button" data-copy {...text("promoCopy")} />
+      </div>
+      <p className="promo-copy-status" role="status" data-copy-status />
+      <ol>
+        <li {...text("playOfferStart")} />
+        <li {...text("playOfferRedeem")} />
+        <li><strong {...text("playOfferCheck")} /></li>
+      </ol>
+      <p className="promo-note" {...text("playOfferTerms")} />
+      <a className="button primary" data-open-premium hidden {...text("playOfferOpen")} />
+      <a className="text-link" href={stores.android.url} {...text("playOfferInstall")} />
+    </section>
+  );
+}
+
 function OpenInApp({ lang, promotion = false }) {
   const t = copy[lang];
   // Both languages are in the markup; the script picks one from the visitor's browser language.
@@ -286,7 +308,7 @@ function OpenInApp({ lang, promotion = false }) {
       >
         {promotion ? t.promoOpeningBody : t.openBody}
       </p>
-      {promotion ? (
+      {promotion ? <>
         <form className="promotion-controls" data-promotion-form noValidate>
           <label htmlFor="promotion-code" data-ko={copy.ko.promoCodeLabel} data-en={copy.en.promoCodeLabel}>{t.promoCodeLabel}</label>
           <input id="promotion-code" data-promotion-code type="text" maxLength={64}
@@ -295,7 +317,8 @@ function OpenInApp({ lang, promotion = false }) {
           <button className="button primary" type="submit" data-ko={copy.ko.openButton} data-en={copy.en.openButton}>{t.openButton}</button>
           <p className="download-help" data-ko={copy.ko.promoManualHelp} data-en={copy.en.promoManualHelp}>{t.promoManualHelp}</p>
         </form>
-      ) : <>
+        <PlayCodeGuide lang={lang} />
+      </> : <>
       <a
         className="button primary"
         data-open-app
