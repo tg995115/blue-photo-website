@@ -2,7 +2,7 @@ import { mountBackground } from "./open-background.mjs";
 import { kakaoOpenExternal, pageLanguage } from "./open-link.mjs";
 import { slogans } from "./slogans.mjs";
 import { copy, stores } from "./site.mjs";
-import { parsePromotionCode, planPromotion, playCustomCode, promotionAppLink, promotionAndroidIntent,
+import { isBluewingsOffer, parsePromotionCode, planPromotion, playCustomCode, promotionAppLink, promotionAndroidIntent,
   promotionDownloadURL, validPromotionCode } from "./promo-link.mjs";
 
 export function mountPromotionPage({ document, window, navigator, background = mountBackground }) {
@@ -21,6 +21,7 @@ export function mountPromotionPage({ document, window, navigator, background = m
     // Decoration must never prevent the app handoff.
   }
 
+  const t = copy[language];
   const form = page.querySelector("[data-promotion-form]");
   const input = page.querySelector("[data-promotion-code]");
   let timer = null;
@@ -39,18 +40,21 @@ export function mountPromotionPage({ document, window, navigator, background = m
     cancelTimer();
     const generation = ++attempt;
     left = false;
-    if (!validPromotionCode(code)) {
+    const valid = validPromotionCode(code);
+    const bluewings = valid && isBluewingsOffer(code);
+    if (bluewings || manual) {
+      document.title = page.querySelector("h1").textContent = bluewings ? t.bluewingsOfferTitle : t.promoOpeningTitle;
+    }
+    if (!valid) {
       status.textContent = message("invalidCode");
       return;
     }
     let arrival = planPromotion({ code, userAgent: navigator.userAgent, platform: navigator.platform,
       maxTouchPoints: navigator.maxTouchPoints });
     if (arrival.action === "play-code") {
-      const t = copy[language];
       const guide = page.querySelector("[data-play-offer]");
       form.hidden = true;
-      document.title = page.querySelector("h1").textContent = t.playOfferTitle;
-      status.textContent = t.playOfferLimit;
+      status.textContent = t.bluewingsOfferLimit;
       guide.hidden = false;
       guide.querySelector("[data-copy]").onclick = async () => {
         const feedback = guide.querySelector("[data-copy-status]");
@@ -69,7 +73,9 @@ export function mountPromotionPage({ document, window, navigator, background = m
       return;
     }
     if (manual && arrival.action === "none") arrival = { action: "app-scheme" };
-    status.textContent = message(arrival.action === "none" ? "phoneRequired" : "opening");
+    status.textContent = bluewings
+      ? [t.bluewingsOfferLimit, t.bluewingsOfferTerms, message("opening")].join("\n")
+      : message(arrival.action === "none" ? "phoneRequired" : "opening");
     if (preview) return;
     const download = promotionDownloadURL(code, page.dataset.downloadPath);
     if (download === null) return;

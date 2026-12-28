@@ -5,7 +5,7 @@ import { parsePromotionCode, planPromotion, promotionAppLink, promotionAndroidIn
   promotionInstallURL, promotionDownloadURL } from "../src/promo-link.mjs";
 import { slogans } from "../src/slogans.mjs";
 import { mountDownloadPage } from "../src/download.mjs";
-import { stores } from "../src/site.mjs";
+import { copy, stores } from "../src/site.mjs";
 
 const ios = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 27_0) Safari/605.1", language: "ko-KR" };
 const android = { userAgent: "Mozilla/5.0 (Linux; Android 16) Chrome/140.0 Mobile Safari/537.36" };
@@ -13,7 +13,7 @@ const android = { userAgent: "Mozilla/5.0 (Linux; Android 16) Chrome/140.0 Mobil
 function page({ search = "?code=EXAMPLE", navigator = ios, pathname = "/promo/", background, messages = {} } = {}) {
   const events = { document: new Map(), window: new Map() };
   const visits = [], timers = [], backgrounds = [], cleared = [];
-  const status = { textContent: "" }, icon = {};
+  const status = { textContent: "" }, icon = {}, heading = {};
   const input = { value: "", listeners: new Map(), addEventListener: (event, handler) => input.listeners.set(event, handler) };
   const form = { addEventListener: (_, handler) => { form.submit = handler; } };
   const copy = {}, feedback = {}, open = { hidden: true };
@@ -23,7 +23,7 @@ function page({ search = "?code=EXAMPLE", navigator = ios, pathname = "/promo/",
   const main = { dataset: { opening: "opening", invalidCode: "invalid", phoneRequired: "phone",
     downloadPath: pathname.startsWith("/en/") ? "/en/download/" : "/download/", ...messages },
     querySelector: selector => ({ "[data-promotion-form]": form, "[data-promotion-code]": input,
-      "[data-play-offer]": guide, h1: {}, "[data-promotion-status]": status })[selector] };
+      "[data-play-offer]": guide, h1: heading, "[data-promotion-status]": status })[selector] };
   const document = { hidden: false, documentElement: {},
     querySelector: selector => selector === "[data-promotion]" ? main : icon,
     querySelectorAll: () => [translated],
@@ -36,7 +36,7 @@ function page({ search = "?code=EXAMPLE", navigator = ios, pathname = "/promo/",
     setTimeout: (handler, delay) => { timers.push({ handler, delay }); return timers.length; } };
   mountPromotionPage({ document, window, navigator, background: background ?? (args => backgrounds.push(args)) });
   return { events, visits, timers, backgrounds, status, document, translated, icon, window, input, form, cleared,
-    guide, copy, open, feedback };
+    guide, copy, open, feedback, heading };
 }
 
 test("only one bounded plain code and an optional preview flag are accepted", () => {
@@ -128,6 +128,27 @@ test("the Play custom code stays on the guide and opens ordinary Premium without
   assert.equal(apple.guide.hidden, true);
   assert.deepEqual(apple.visits, ["bluephoto://app/premium?code=BLUEWINGSME"]);
   assert.match(download({ search, navigator: ios }).visits[0], /apps\.apple\.com\/redeem\?.*code=BLUEWINGSME$/);
+});
+
+test("Bluewings.me shows the same localized offer on both platforms and clears it for other codes", () => {
+  for (const lang of ["ko", "en"]) {
+    const search = "?code=BLUEWINGSME&preview=1";
+    const apple = page({ search, navigator: { ...ios, language: lang } });
+    const play = page({ search, navigator: { ...android, language: lang } });
+    const t = copy[lang];
+    assert.equal(apple.document.title, t.bluewingsOfferTitle);
+    assert.equal(play.document.title, apple.document.title);
+    assert.equal(apple.heading.textContent, play.heading.textContent);
+    assert.equal(play.status.textContent, t.bluewingsOfferLimit);
+    assert.equal(apple.status.textContent, [play.status.textContent, t.bluewingsOfferTerms, "opening"].join("\n"));
+    assert.deepEqual(apple.visits, []);
+    assert.deepEqual(play.visits, []);
+    apple.input.value = "ANOTHER";
+    apple.form.submit({ preventDefault() {} });
+    assert.equal(apple.document.title, t.promoOpeningTitle);
+    assert.equal(apple.status.textContent, "opening");
+    assert.deepEqual(apple.visits, ["bluephoto://app/premium?code=ANOTHER"]);
+  }
 });
 
 test("the numeric Play alias uses the shared Apple code on iOS and only copies the digit on Android", async () => {

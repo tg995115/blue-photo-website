@@ -265,7 +265,7 @@ function PlayCodeGuide({ lang }) {
         <li {...text("playOfferRedeem")} />
         <li><strong {...text("playOfferCheck")} /></li>
       </ol>
-      <p className="promo-note" {...text("playOfferTerms")} />
+      <p className="promo-note" {...text("bluewingsOfferTerms")} />
       <a className="button primary" data-open-premium hidden {...text("playOfferOpen")} />
       <a className="text-link" href={stores.android.url} {...text("playOfferInstall")} />
     </section>
