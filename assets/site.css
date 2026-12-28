@@ -1048,6 +1048,20 @@ html:lang(ko) .badge-art-android {
 .promotion-controls input:focus-visible { outline: 3px solid #1470ff; outline-offset: 3px; }
 .promotion-controls .button { width: 100%; margin-top: 12px; border: 0; font-family: inherit; cursor: pointer; }
 .promotion-controls .download-help { margin-top: 24px; text-align: center; text-wrap: balance; text-shadow: 0 0 6px #fff, 0 0 14px #fff, 0 0 22px #fff; }
+.play-offer { width: min(100%, 420px); margin-top: 14px; background: #fffffff2; border-radius: 12px; }
+.play-offer [hidden] { display: none; }
+.play-offer .promo-code { margin-bottom: 4px; }
+.play-offer code { user-select: all; }
+.play-offer button { background: none; border: 0; padding: 8px; font: inherit; font-weight: 650; }
+.play-offer ol { text-align: left; padding-left: 22px; margin: 0 0 12px; word-break: keep-all; line-height: 1.6; }
+.play-offer li + li { margin-top: 8px; }
+.play-offer li::marker { color: var(--blue); font-weight: 700; }
+.play-offer .promo-note { font-size: 14px; text-align: left; }
+.play-offer .button { width: 100%; margin-top: 18px; }
+.play-offer .text-link { margin-top: 16px; }
+[data-open-page]:has(.play-offer:not([hidden])) { padding-block: 24px; }
+[data-open-page]:has(.play-offer:not([hidden])) .download-icon { width: 64px; margin-bottom: 4px; border-radius: 15px; }
+[data-open-page]:has(.play-offer:not([hidden])) > p { white-space: pre-line; font-size: 15px; }
 .support-note {
   color: var(--muted);
 }
