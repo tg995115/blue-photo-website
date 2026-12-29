@@ -3,11 +3,18 @@ import { detectPlatform, stores } from "./site.mjs";
 
 export const validPromotionCode = (code) => typeof code === "string" && /^[A-Za-z0-9]{1,64}$/.test(code);
 
-// The shared link and Apple use I. Google Play saved the checkout code with a digit 1.
-const sharedCode = "BLUEWINGSME";
-export const playCustomCode = "BLUEW1NGSME";
-export const isBluewingsOffer = code => [sharedCode, playCustomCode].includes(code.toUpperCase());
-const linkCode = code => isBluewingsOffer(code) ? sharedCode : code;
+const offers = [
+  // Only this Play code uses a digit 1 in place of the letter I.
+  { code: "BLUEWINGSME", playCode: "BLUEW1NGSME" },
+  { code: "JSDCOMEBACK2027", playCode: "JSDCOMEBACK2027", endsAt: Date.parse("2027-01-11T00:00:00+09:00") },
+];
+
+export function customOffer(code) {
+  const value = code?.toUpperCase();
+  return offers.find(offer => offer.code === value || offer.playCode === value);
+}
+
+const linkCode = code => customOffer(code)?.code ?? code;
 
 export function parsePromotionCode(search) {
   if (typeof search !== "string" || !/^\?(?:code=[A-Za-z0-9]{1,64}(?:&preview=1)?|preview=1&code=[A-Za-z0-9]{1,64})$/.test(search)) return null;
@@ -26,7 +33,7 @@ export function promotionInstallURL(code, platform) {
     return url.href;
   }
   if (platform === "android") {
-    if (isBluewingsOffer(code)) return stores.android.url;
+    if (customOffer(code)) return stores.android.url;
     const url = new URL(stores.android.url);
     url.searchParams.set("referrer", new URLSearchParams({ promotion_code: code }).toString());
     return url.href;
@@ -38,13 +45,13 @@ export function promotionDownloadURL(code, downloadPath, platform = null) {
   if (!validPromotionCode(code) || typeof downloadPath !== "string" ||
     !/^\/(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*download\/$/.test(downloadPath) ||
     platform !== null && !Object.hasOwn(stores, platform)) return null;
-  if (platform === "android" && isBluewingsOffer(code)) return `${downloadPath}android/`;
+  if (platform === "android" && customOffer(code)) return `${downloadPath}android/`;
   return `${downloadPath}${platform === null ? "" : `${platform}/`}?code=${linkCode(code)}`;
 }
 
 export function promotionAndroidIntent(code, fallback) {
   if (!validPromotionCode(code) || typeof fallback !== "string") return null;
-  if (isBluewingsOffer(code)) return androidIntent("/premium");
+  if (customOffer(code)) return androidIntent("/premium");
   return `intent://app/premium?code=${code}#Intent;scheme=bluephoto;package=${ANDROID_PACKAGE};` +
     `S.browser_fallback_url=${encodeURIComponent(fallback)};end`;
 }
@@ -52,9 +59,9 @@ export function promotionAndroidIntent(code, fallback) {
 export function planPromotion({ code, userAgent = "", platform = "", maxTouchPoints = 0 }) {
   if (!validPromotionCode(code)) return { action: "none" };
   const os = detectPlatform({ userAgent, platform, maxTouchPoints });
-  if (os === "android") return { action: isBluewingsOffer(code) ? "play-code" : "android-intent" };
+  if (os === "android") return { action: customOffer(code) ? "play-code" : "android-intent" };
   if (os === "ios") return /KAKAOTALK/i.test(userAgent)
     ? { action: "kakao-external" }
-    : { action: isBluewingsOffer(code) ? "apple-redeem" : "ios-scheme" };
+    : { action: customOffer(code) ? "apple-redeem" : "ios-scheme" };
   return { action: "none" };
 }

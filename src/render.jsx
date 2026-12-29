@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { copy, site, stores } from "./site.mjs";
-import { playCustomCode } from "./promo-link.mjs";
 import { PhotoConnectorGuide } from "./photo-connector.jsx";
 import { ConnectGuide, guideMeta } from "./connect.jsx";
 import { SupportPage } from "./support.jsx";
@@ -255,10 +254,10 @@ function PlayCodeGuide({ lang }) {
   return (
     <section className="play-offer" data-play-offer hidden>
       <div className="promo-code">
-        <code>{playCustomCode}</code>
+        <code data-play-code />
         <button type="button" data-copy {...text("promoCopy")} />
       </div>
-      <p className="promo-copy-status" {...text("playOfferHint")} />
+      <p className="promo-copy-status" data-play-hint />
       <p className="promo-copy-status" role="status" data-copy-status />
       <ol>
         <li {...text("playOfferStart")} />
@@ -466,7 +465,7 @@ function Document({
           <script type="module" src={asset("download.js")} />
         )}
         {kind === "promo" && (
-          <script type="module" src={asset("promo.js")} />
+          <script type="module" src={asset("promo.js?v=2")} />
         )}
         {kind === "open" && <script type="module" src={asset("open.js")} />}
         {kind === "support" && <script type="module" src={asset("support.js")} />}

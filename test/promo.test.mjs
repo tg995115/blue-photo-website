@@ -16,9 +16,10 @@ function page({ search = "?code=EXAMPLE", navigator = ios, pathname = "/promo/",
   const status = { textContent: "" }, icon = {}, heading = {};
   const input = { value: "", listeners: new Map(), addEventListener: (event, handler) => input.listeners.set(event, handler) };
   const form = { addEventListener: (_, handler) => { form.submit = handler; } };
-  const copy = {}, feedback = {}, open = { hidden: true }, redeem = { hidden: true };
+  const copy = {}, feedback = {}, playCode = {}, hint = {}, open = { hidden: true }, redeem = { hidden: true };
   const guide = { hidden: true, querySelector: key =>
-    ({ "[data-copy]": copy, "[data-copy-status]": feedback, "[data-open-premium]": open })[key] };
+    ({ "[data-play-code]": playCode, "[data-play-hint]": hint, "[data-copy]": copy,
+       "[data-copy-status]": feedback, "[data-open-premium]": open })[key] };
   const translated = { dataset: { ko: "한국어", en: "English" }, textContent: "" };
   const main = { dataset: { opening: "opening", invalidCode: "invalid", phoneRequired: "phone",
     downloadPath: pathname.startsWith("/en/") ? "/en/download/" : "/download/", ...messages },
@@ -36,7 +37,7 @@ function page({ search = "?code=EXAMPLE", navigator = ios, pathname = "/promo/",
     setTimeout: (handler, delay) => { timers.push({ handler, delay }); return timers.length; } };
   mountPromotionPage({ document, window, navigator, background: background ?? (args => backgrounds.push(args)) });
   return { events, visits, timers, backgrounds, status, document, translated, icon, window, input, form, cleared,
-    guide, copy, open, feedback, heading, redeem };
+    guide, copy, open, feedback, heading, redeem, playCode, hint };
 }
 
 test("only one bounded plain code and an optional preview flag are accepted", () => {
@@ -110,6 +111,8 @@ test("the Play custom code stays on the guide and opens ordinary Premium without
   const guide = page({ search, navigator: { ...android, clipboard: { writeText: text => { copied = text; } } } });
   assert.deepEqual(guide.visits, []);
   assert.equal(guide.guide.hidden, false);
+  assert.equal(guide.playCode.textContent, "BLUEW1NGSME");
+  assert.match(guide.hint.textContent, /1/);
   assert.equal(guide.form.hidden, true);
   assert.equal(guide.open.hidden, false);
   assert.equal(guide.open.href, "intent://app/premium#Intent;scheme=bluephoto;package=photo.bluewings.suwon;" +
@@ -197,6 +200,63 @@ test("Bluewings.me opens Apple directly on iPad and keeps Kakao's external brows
     encodeURIComponent("https://app.bluewings.photo/promo/" + search)]);
   kakao.redeem.onclick();
   assert.equal(kakao.visits.at(-1), redemption);
+});
+
+test("JSD shares a single code across Play copy, Apple redemption and the Kakao handoff", async t => {
+  t.mock.method(Date, "now", () => Date.parse("2026-12-29T10:00:00Z"));
+  const search = "?code=JSDCOMEBACK2027";
+  const target = "https://apps.apple.com/redeem?ctx=offercodes&id=6801591787&code=JSDCOMEBACK2027";
+  for (const language of ["ko", "en"]) {
+    let copied;
+    const play = page({ search: search.toLowerCase(), navigator: { ...android, language,
+      clipboard: { writeText: text => { copied = text; } } } });
+    assert.equal(play.guide.hidden, false);
+    assert.equal(play.playCode.textContent, "JSDCOMEBACK2027");
+    assert.equal(play.hint.textContent, copy[language].playNewSubscribers);
+    await play.copy.onclick();
+    assert.equal(copied, play.playCode.textContent);
+    assert.equal(play.open.href, promotionAndroidIntent("BLUEWINGSME", stores.android.url));
+    assert.deepEqual(play.visits, []);
+    const kakao = page({ search, navigator: { userAgent: "iPhone KAKAOTALK", language } });
+    assert.deepEqual(kakao.visits, ["kakaotalk://web/openExternal?url=" +
+      encodeURIComponent("https://app.bluewings.photo/promo/" + search)]);
+    kakao.redeem.onclick();
+    assert.equal(kakao.visits.at(-1), target);
+    for (const userAgent of ["Windows NT", "kakaotalk-scrap/1.0 bot"]) {
+      const desktop = page({ search, navigator: { userAgent, language } });
+      assert.ok(desktop.status.textContent.includes(copy[language].bluewingsOfferMobile));
+      assert.equal(desktop.guide.hidden, true);
+      assert.deepEqual(desktop.visits, []);
+    }
+  }
+  assert.deepEqual(page({ search }).visits, [target]);
+  assert.deepEqual(page({ search, navigator: { platform: "MacIntel", maxTouchPoints: 5 } }).visits, [target]);
+  assert.deepEqual(page({ search: search + "&preview=1" }).visits, []);
+  assert.deepEqual(download({ search, navigator: android }).visits, [stores.android.url]);
+});
+
+test("JSD closes at midnight after January 10 in Korea without closing Bluewings.me", t => {
+  const search = "?code=JSDCOMEBACK2027";
+  let now = Date.parse("2027-01-10T14:59:59Z");
+  t.mock.method(Date, "now", () => now);
+  const play = page({ search, navigator: android });
+  assert.equal(play.guide.hidden, false);
+  assert.equal(play.timers[0].delay, 1000);
+  now += 1000;
+  play.timers[0].handler();
+  assert.equal(play.guide.hidden, true);
+  for (const language of ["ko", "en"]) {
+    for (const userAgent of [ios.userAgent, "iPhone KAKAOTALK", android.userAgent, "Windows NT"]) {
+      const closed = page({ search, navigator: { userAgent, language } });
+      assert.equal(closed.status.textContent, copy[language].promoClosed);
+      assert.equal(closed.guide.hidden, true);
+      assert.equal(closed.redeem.hidden, true);
+      assert.equal(closed.copy.onclick, undefined);
+      assert.deepEqual(closed.visits, []);
+    }
+  }
+  assert.deepEqual(download({ search }).visits, []);
+  assert.equal(page({ search: "?code=BLUEWINGSME", navigator: android }).playCode.textContent, "BLUEW1NGSME");
 });
 
 test("preview, malformed links, bots and desktops do not navigate or schedule fallbacks", () => {

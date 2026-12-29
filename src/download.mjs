@@ -1,11 +1,17 @@
 import { detectPlatform, stores, copy } from "./site.mjs";
 import { trackStoreExit } from "./analytics.mjs";
-import { parsePromotionCode, promotionDownloadURL, promotionInstallURL } from "./promo-link.mjs";
+import { customOffer, parsePromotionCode, promotionDownloadURL, promotionInstallURL } from "./promo-link.mjs";
 
 export function mountDownloadPage({ document, window, navigator, track = trackStoreExit }) {
   const page = document.querySelector("[data-download-platform]");
   if (!page) return;
   const code = parsePromotionCode(window.location.search);
+  const lang = document.documentElement.lang === "en" ? "en" : "ko";
+  const endsAt = customOffer(code)?.endsAt;
+  if (endsAt && Date.now() >= endsAt) {
+    document.querySelector("[data-download-status]").textContent = copy[lang].promoClosed;
+    return;
+  }
   if (code !== null) {
     for (const anchor of document.querySelectorAll("a[data-store-platform]")) {
       const platform = anchor.dataset.storePlatform;
@@ -23,7 +29,6 @@ export function mountDownloadPage({ document, window, navigator, track = trackSt
     );
   const platform = requested === "auto" ? detected : requested;
   if (!isCrawler && Object.hasOwn(stores, platform)) {
-    const lang = document.documentElement.lang === "en" ? "en" : "ko";
     const status = document.querySelector("[data-download-status]");
     if (status) status.textContent = copy[lang].redirect;
     const destination = (code === null ? null : promotionInstallURL(code, platform)) ?? stores[platform].url;

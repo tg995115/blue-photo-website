@@ -2,7 +2,7 @@ import { mountBackground } from "./open-background.mjs";
 import { kakaoOpenExternal, pageLanguage } from "./open-link.mjs";
 import { slogans } from "./slogans.mjs";
 import { copy, stores } from "./site.mjs";
-import { isBluewingsOffer, parsePromotionCode, planPromotion, playCustomCode, promotionAppLink, promotionAndroidIntent,
+import { customOffer, parsePromotionCode, planPromotion, promotionAppLink, promotionAndroidIntent,
   promotionDownloadURL, promotionInstallURL, validPromotionCode } from "./promo-link.mjs";
 
 export function mountPromotionPage({ document, window, navigator, background = mountBackground }) {
@@ -46,10 +46,20 @@ export function mountPromotionPage({ document, window, navigator, background = m
     }
     let arrival = planPromotion({ code, userAgent: navigator.userAgent, platform: navigator.platform,
       maxTouchPoints: navigator.maxTouchPoints });
-    const bluewings = isBluewingsOffer(code);
-    if (bluewings) {
+    const offer = customOffer(code);
+    if (offer) {
       form.hidden = true;
       document.title = page.querySelector("h1").textContent = t.bluewingsOfferTitle;
+      if (offer.endsAt) {
+        const close = () => {
+          status.textContent = t.promoClosed;
+          page.querySelector("[data-play-offer]").hidden = true;
+          page.querySelector("[data-apple-redeem]").hidden = true;
+        };
+        const remaining = offer.endsAt - Date.now();
+        if (remaining <= 0) return close();
+        if (remaining <= 2_147_483_647) window.setTimeout(close, remaining);
+      }
       status.textContent = [t.bluewingsOfferLimit, t.bluewingsOfferTerms].join("\n");
       if (arrival.action === "none") {
         status.textContent += "\n" + t.bluewingsOfferMobile;
@@ -69,23 +79,26 @@ export function mountPromotionPage({ document, window, navigator, background = m
     }
     if (arrival.action === "play-code") {
       const guide = page.querySelector("[data-play-offer]");
+      guide.querySelector("[data-play-code]").textContent = offer.playCode;
+      guide.querySelector("[data-play-hint]").textContent =
+        offer.playCode === offer.code ? t.playNewSubscribers : t.playOfferHint;
       guide.hidden = false;
       guide.querySelector("[data-copy]").onclick = async () => {
         const feedback = guide.querySelector("[data-copy-status]");
         try {
-          await navigator.clipboard.writeText(playCustomCode);
+          await navigator.clipboard.writeText(offer.playCode);
           feedback.textContent = t.promoCopied;
         } catch {
           feedback.textContent = t.promoCopyFailed;
         }
       };
       const link = guide.querySelector("[data-open-premium]");
-      link.href = promotionAndroidIntent(playCustomCode, stores.android.url);
+      link.href = promotionAndroidIntent(offer.playCode, stores.android.url);
       link.hidden = false;
       return;
     }
     if (manual && arrival.action === "none") arrival = { action: "app-scheme" };
-    if (!bluewings) status.textContent = message(arrival.action === "none" ? "phoneRequired" : "opening");
+    if (!offer) status.textContent = message(arrival.action === "none" ? "phoneRequired" : "opening");
     if (preview) return;
     const download = promotionDownloadURL(code, page.dataset.downloadPath);
     if (download === null) return;
