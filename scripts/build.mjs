@@ -26,6 +26,7 @@ await mkdir(`${outDir}/assets`, { recursive: true });
 await mkdir(".build", { recursive: true });
 await cp("public", outDir, { recursive: true });
 await cp("src/site.css", `${outDir}/assets/site.css`);
+await cp("src/promo-guide.css", `${outDir}/assets/promo-guide.css`);
 await cp("src/connect.css", `${outDir}/assets/connect.css`);
 await cp("THIRD-PARTY-LICENSE.txt", `${outDir}/THIRD-PARTY-LICENSE.txt`);
 await mkdir(`${outDir}/licenses/paper-shaders`, { recursive: true });
@@ -89,7 +90,7 @@ await build({
   outfile: `${outDir}/assets/open.js`,
 });
 await build({
-  entryPoints: ["src/support.mjs", "src/connect.mjs"],
+  entryPoints: ["src/support.mjs", "src/connect.mjs", "src/promo-guide.mjs"],
   bundle: true,
   platform: "browser",
   format: "esm",

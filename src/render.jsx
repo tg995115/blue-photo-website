@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { copy, site, stores } from "./site.mjs";
 import { PhotoConnectorGuide } from "./photo-connector.jsx";
 import { ConnectGuide, guideMeta } from "./connect.jsx";
+import { PromoGuide, promoGuideMeta } from "./promo-guide.jsx";
 import { SupportPage } from "./support.jsx";
 import { LegalDocument, readLegal } from "./legal.jsx";
 import { createBuildConfig } from "./build-config.mjs";
@@ -386,6 +387,8 @@ function Document({
     description = legal.title;
   } else if (kind === "connect") {
     ({ title, description } = guideMeta[lang]);
+  } else if (kind === "promo-guide") {
+    ({ title, description } = promoGuideMeta[lang]);
   } else if (kind === "photo-connector") {
     title = lang === "ko" ? "Blue Photo 사진 커넥터 가이드" : "Blue Photo connector guide";
     description = title;
@@ -406,6 +409,7 @@ function Document({
     title = `${t.notFound} — Blue Photo`;
   }
   const url = absoluteUrl(canonical);
+  const privateLink = ["promo", "promo-guide", "download"].includes(kind);
   return (
     <html lang={lang}>
       <head>
@@ -415,8 +419,8 @@ function Document({
         <meta name="description" content={description} />
         <meta name="theme-color" content="#124cdb" />
         <link rel="canonical" href={url} />
-        {(kind === "promo" || kind === "download") && <meta name="referrer" content="no-referrer" />}
-        {(kind === "404" || kind === "open" || kind === "promo") && (
+        {privateLink && <meta name="referrer" content="no-referrer" />}
+        {(kind === "404" || kind === "open" || kind === "promo" || kind === "promo-guide") && (
           <meta name="robots" content="noindex" />
         )}
         <meta property="og:type" content="website" />
@@ -445,6 +449,7 @@ function Document({
         <link rel="icon" type="image/jpeg" href={asset("app-icon.jpg")} />
         <link rel="apple-touch-icon" href={asset("app-icon.jpg")} />
         <link rel="stylesheet" href={asset("site.css")} />
+        {kind === "promo-guide" && <link rel="stylesheet" href={asset("promo-guide.css")} />}
         {kind === "connect" && <link rel="stylesheet" href={asset("connect.css")} />}
         {buildConfig.gaMeasurementId && (
           <>
@@ -454,7 +459,7 @@ function Document({
             />
             <script
               dangerouslySetInnerHTML={{
-                __html: `window.bluePhotoAnalyticsEnabled=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};window.gtag('js',new Date());window.gtag('config','${buildConfig.gaMeasurementId}'${(kind === "promo" || kind === "download") ? `,{page_location:'${url}',page_referrer:''}` : ""});`,
+                __html: `window.bluePhotoAnalyticsEnabled=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};window.gtag('js',new Date());window.gtag('config','${buildConfig.gaMeasurementId}'${privateLink ? `,{page_location:'${url}',page_referrer:''}` : ""});`,
               }}
             />
             <script type="module" src={asset("analytics.js")} />
@@ -469,6 +474,7 @@ function Document({
         )}
         {kind === "open" && <script type="module" src={asset("open.js")} />}
         {kind === "support" && <script type="module" src={asset("support.js")} />}
+        {kind === "promo-guide" && <script type="module" src={asset("promo-guide.js")} />}
         {kind === "connect" && <script type="module" src={asset("connect.js")} />}
       </head>
       <body>
@@ -482,6 +488,8 @@ function Document({
         )}
         {legal ? (
           <LegalDocument document={legal} lang={lang} pathFor={pathFor} />
+        ) : kind === "promo-guide" ? (
+          <PromoGuide lang={lang} />
         ) : kind === "connect" ? (
           <ConnectGuide lang={lang} pathFor={(path) => pathFor(prefix(lang) + path)} />
         ) : kind === "photo-connector" ? (
@@ -517,6 +525,7 @@ for (const lang of ["ko", "en"]) {
   // The shared link carries no language; the script chooses the text from the visitor's browser.
   routes.push({ route: `${base}/open/`, lang, kind: "open" });
   routes.push({ route: `${base}/promo/`, lang, kind: "promo" });
+  routes.push({ route: `${base}/promo/guide/`, lang, kind: "promo-guide" });
   for (const kind of ["privacy", "terms"]) {
     routes.push({
       route: `${base}/${kind}/`,

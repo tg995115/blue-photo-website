@@ -55,7 +55,8 @@ Paths below are relative to `https://app.bluewings.photo/`.
 | `/download/windows/` | Microsoft Store |
 | `/en/download/…` | English download pages |
 | `/open/`, `/en/open/` | Open the exact public photo (`p`), global search (`q`) or Memory card (`m`) in the native app |
-| `/promo/?code=…`, `/en/promo/?code=…` | Opens the code-bearing app link, then the store if the page stays visible |
+| `/promo/?code=…`, `/en/promo/?code=…` | Direct promotion entry for previously shared links |
+| `/promo/guide/?code=…`, `/en/promo/guide/?code=…` | Korean and English registration instructions, installation and manual entry |
 | `/privacy/`, `/en/privacy/` | Privacy policy |
 | `/terms/`, `/en/terms/` | Terms of service |
 | `/legal/…` | Markdown or plain-text legal files |
@@ -65,11 +66,9 @@ The download pages use browser-side `location.replace`, not HTTP 302. JavaScript
 
 ## Subscription promotions
 
-Promotion URLs carry one alphanumeric campaign code up to 64 characters. The promo page renders the **same `OpenInApp` component** as `/open/`, and calls the existing `mountBackground` from `src/open-background.mjs` with the unchanged confirmed `src/slogans.mjs` list. Background animation, pointer glow, icon pulse and reduced-motion styles are shared; no replacement background is introduced. The promo variant changes the opening text and replaces the two app/download links with a prefilled code form and one Open in app button for a manual retry.
+For a message or community post, link to `/promo/guide/?code=<public-code>` or `/en/promo/guide/?code=<public-code>`. The guide opens on the detected device’s instructions. Visitors can switch devices or languages and choose when to open the store or app. Without a campaign code, both routes provide manual instructions.
 
-The page immediately opens `bluephoto://app/premium?code=<code>` on iOS or the existing package-scoped intent pattern on Android. If the visible page does not leave, it uses the existing redirect's guarded fallback to the existing download page with the code. The download page then uses Apple's official prefilled offer-code URL on iOS or a Play Install Referrer on Android. Manual mobile store choices remain internal platform-download links until the final fixed store redirect, keeping raw codes out of outbound-link measurement. The app handles sign-in, offer preparation and explicit store confirmation. Browser installation detection is not guaranteed by a custom scheme; real-device store redemption still needs verification.
-
-No API server, Cloud Run service or website backend is introduced. This is a static website change in this repository, published through the existing GitHub Pages workflow. Actual campaigns and the matching app/server release must be ready before distributing links. The page does not invent eligibility or free periods, and a code never grants Premium. Promo analytics use the canonical URL and omit raw codes/referrers. Add `preview=1` to suppress navigation during local review.
+The original `/promo/` links keep their direct behavior. See [promotion links](PROMOTIONS.md) for the distinction between public and store codes, registration steps and link testing.
 
 ## Website analytics
 

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mountPromotionPage } from "../src/promo.mjs";
+import { mountPromoGuide } from "../src/promo-guide.mjs";
 import { parsePromotionCode, planPromotion, promotionAppLink, promotionAndroidIntent,
   promotionInstallURL, promotionDownloadURL } from "../src/promo-link.mjs";
 import { slogans } from "../src/slogans.mjs";
@@ -398,4 +399,66 @@ test("ordinary or malformed-code downloads keep their fixed-store behavior, incl
   assert.deepEqual(download({ search: "?preview=1", requested: "ios" }).visits, []);
   assert.deepEqual(download({ requested: "ios", navigator: { userAgent: "Googlebot" } }).visits, []);
   assert.deepEqual(download({ requested: "__proto__" }).visits, []);
+});
+
+function promoGuide(userAgent, search = "?code=JSDCOMEBACK2027", lang = "ko") {
+  const visits = [], copied = [];
+  const location = new URL("https://app.bluewings.photo/promo/guide/" + search);
+  location.assign = url => visits.push(url);
+  const buttons = ["ios", "android"].map(id => ({ getAttribute: () => id, setAttribute() {} }));
+  const nodes = {
+    ".device-switch": { querySelectorAll: () => buttons },
+    ".language-link": new URL("https://app.bluewings.photo/en/promo/guide/"),
+    "[data-apple-offer]": { hidden: true }, "[data-play-offer]": { hidden: true },
+  };
+  const find = id => nodes[id] ??= {};
+  mountPromoGuide({
+    document: { documentElement: { lang }, querySelector: find, getElementById: id => find("#" + id) },
+    window: { location, setTimeout() {}, clearTimeout() {}, addEventListener() {} },
+    navigator: { userAgent, clipboard: { writeText: async text => copied.push(text) } },
+  });
+  return { visits, copied, buttons, find };
+}
+
+test("the shared guide waits for a tap and keeps the public code across device and language changes", async t => {
+  t.mock.method(Date, "now", () => Date.parse("2027-01-10T14:59:59Z"));
+  const { visits, copied, buttons, find } = promoGuide(android.userAgent, "?code=JSDC0MEBACK2027");
+  assert.deepEqual(visits, []);
+  assert.equal(find("#ios").hidden, true);
+  assert.equal(find("#android").hidden, false);
+  assert.match(find("[data-guide-status]").textContent, /2027년 1월 10일/);
+  await find("[data-copy]").onclick();
+  assert.deepEqual(copied, ["JSDC0MEBACK2027"]);
+  assert.equal(find("[data-premium]").hidden, false);
+  buttons[0].onclick();
+  assert.equal(find("#ios").hidden, false);
+  assert.equal(find("#android").hidden, true);
+  assert.equal(find(".language-link").href, "https://app.bluewings.photo/en/promo/guide/?code=JSDCOMEBACK2027#device-ios");
+  find("[data-redeem]").onclick();
+  assert.deepEqual(visits, [promotionInstallURL("JSDCOMEBACK2027", "ios")]);
+
+  const kakao = promoGuide(ios.userAgent + " KAKAOTALK");
+  assert.deepEqual(kakao.visits, []);
+  kakao.find("[data-redeem]").onclick();
+  assert.equal(new URL(kakao.visits[0]).searchParams.get("url"), "https://app.bluewings.photo/promo/?code=JSDCOMEBACK2027");
+});
+
+test("guide withholds campaign actions before Play opens, after closing and for unknown codes", t => {
+  let now = Date.parse("2026-12-29T04:59:59Z");
+  t.mock.method(Date, "now", () => now);
+  const waiting = promoGuide(android.userAgent, undefined, "en");
+  assert.equal(waiting.find("[data-play-offer]").hidden, true);
+  assert.equal(waiting.find("[data-premium]").hidden, true);
+  assert.equal(waiting.find("[data-hint]").textContent, copy.en.playJsdStart);
+  assert.equal(waiting.find("[data-apple-offer]").hidden, false);
+  now = Date.parse("2027-01-10T15:00:00Z");
+  const closed = promoGuide(ios.userAgent);
+  assert.equal(closed.find("[data-guide-status]").textContent, copy.ko.promoClosed);
+  for (const key of [".device-switch", "#ios", "#android"]) assert.equal(closed.find(key).hidden, true);
+  for (const search of ["", "?code=UNKNOWN", "?code=BLUEWINGSME&code=JSDCOMEBACK2027"]) {
+    const invalid = promoGuide(android.userAgent, search);
+    assert.equal(invalid.find("[data-apple-offer]").hidden, true);
+    assert.equal(invalid.find("[data-play-offer]").hidden, true);
+    assert.equal(invalid.find(".language-link").search, "");
+  }
 });

@@ -1,24 +1,20 @@
-# Subscription promotion flow
+# Subscription promotion links
 
-Status: website route infrastructure is present; no store codes or live campaign have been configured.
+## Community messages
 
-## Shared YouTube link
+Use one link per message. Substitute the reviewed public code from `src/promo-link.mjs` for `CODE`.
 
-Use `https://app.bluewings.photo/promo/{campaign-slug}/`. Add one reviewed entry per campaign to `src/promotions.mjs` and rebuild the static site. GitHub Pages does not dynamically resolve arbitrary `/promo/*` paths. The slug identifies the campaign; it is not a store code or redirect destination.
+- [Korean guide](https://app.bluewings.photo/promo/guide/) — `https://app.bluewings.photo/promo/guide/?code=CODE`
+- [English guide](https://app.bluewings.photo/en/promo/guide/) — `https://app.bluewings.photo/en/promo/guide/?code=CODE`
 
-The landing page presents both platforms so a visitor can choose even when device detection is unreliable. It does not auto-redirect or claim to redeem the offer itself. Campaign pages must be published only after confirming the free duration, eligibility, expiration and renewal terms in both stores.
+The guide stays on the page until the visitor chooses an action. The language switch keeps the recognized code and selected platform. Both languages include store links, in-app steps and subscription restoration. With JavaScript disabled both sets of manual steps are visible. Only a known offer enables the campaign buttons. Check the exact store spellings, availability dates, eligibility, free period and renewal conditions before sharing.
 
-## iOS
+## Store behavior
 
-The website button opens the App Store Connect offer-code redemption URL. Apple's flow can prompt installation if the app is missing. No app-specific deep link or in-app code-entry screen is required for this entry path. The app must still recognize the redeemed subscription when it opens and grant Premium after store verification. Check startup, foreground, and restore/sync paths for a redemption completed while the app was closed.
+- On iPhone and iPad the button opens the App Store offer screen with the public code filled in. In KakaoTalk it first hands the direct link to the system browser. The guide also explains how to enter the code inside Blue Photo.
+- Google Play can normalize letters to digits. Copy the stored `playCode` exactly. New subscribers enter it in the Google Play purchase sheet via the payment method and **Redeem code**. An Android intent opens the app’s Premium screen. The store listing only installs the app.
 
-## Android
-
-Google Play custom subscription codes are redeemable only from inside the app and only by customers who have not previously subscribed. The website displays a copyable code and a link to the app's Play listing. The user opens Blue Photo's subscription checkout, selects the payment method in the Google Play purchase UI, and chooses **Redeem code**. The website and Play listing cannot directly apply a shared custom code.
-
-An Android App Link into Blue Photo's Premium checkout is optional. It reduces navigation for users who already have the app, but it does not replace the Play purchase UI. If added later, use a separate app-opening path or button so the shared `/promo/{campaign-slug}/` link still shows the code and instructions. Without an App Link, the page must explain how to reach the subscription checkout manually. An App Link alone does not preserve the campaign through a fresh Play Store installation; that would need a separately designed deferred-link flow. Keep the visible code and manual fallback either way.
-
-The existing app needs to launch the normal Play Billing subscription purchase flow and grant Premium from the resulting verified purchase. A separate in-app promo code field is unnecessary if the Google Play purchase UI exposes **Redeem code** in the app's checkout. Before launch, test the exact published subscription/base plan, code eligibility, purchase callback, app relaunch, and backend entitlement sync. This repository does not contain the app code, so these app checks remain open.
+The existing `/promo/?code=CODE` and `/en/promo/?code=CODE` routes remain direct links. For known offers they open Apple redemption or show Play instructions. Other valid codes retain the app-link flow. Add `&preview=1` to the direct route to suppress automatic navigation during review. Store confirmation, app account linking and purchase verification remain separate from website navigation.
 
 ## Store references
 

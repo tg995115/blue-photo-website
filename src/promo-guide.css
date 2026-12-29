@@ -1,0 +1,163 @@
+.site-header,
+.redeem {
+  max-width: 560px;
+}
+.site-header {
+  min-height: 76px;
+}
+.site-header .connect-link,
+.site-header .archive-link,
+.redeem [hidden],
+.device-switch:not([hidden]) ~ section h2 {
+  display: none;
+}
+.site-header .language-link {
+  padding: 10px 14px;
+  color: var(--blue);
+  border-radius: 20px;
+  background: #f0f5ff;
+}
+.redeem {
+  padding-block: 18px 72px;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.redeem h1 {
+  font-size: clamp(27px, 7vw, 35px);
+  text-wrap: balance;
+  letter-spacing: -0.04em;
+  margin: 4px 0 8px;
+  line-height: 1.22;
+}
+.redeem p:not(.eyebrow) {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #4a5b71;
+  margin-block: 5px;
+}
+.redeem button {
+  font-family: inherit;
+  border: 0;
+  cursor: pointer;
+}
+.device-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 22px;
+  padding: 4px;
+  border-radius: 13px;
+  background: #eef2f9;
+}
+.device-switch button {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 650;
+  color: #536275;
+  background: transparent;
+  border-radius: 10px;
+}
+.device-switch button[aria-pressed="true"] {
+  background: white;
+  color: var(--blue);
+  box-shadow: 0 1px 5px #133a7820;
+}
+.redeem section {
+  margin-top: 26px;
+}
+.redeem ol {
+  counter-reset: step;
+  padding: 0;
+  list-style: none;
+}
+.redeem li {
+  padding-left: 38px;
+  position: relative;
+  margin-bottom: 24px;
+}
+.redeem li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  width: 26px;
+  border-radius: 50%;
+  text-align: center;
+  background: #e9f1ff;
+  color: var(--blue);
+  font-size: 14px;
+  line-height: 26px;
+  font-weight: 700;
+}
+.redeem strong {
+  display: block;
+  font-size: 18px;
+  line-height: 1.45;
+  letter-spacing: -0.025em;
+}
+.redeem .button {
+  width: 100%;
+  margin-top: 8px;
+  padding-inline: 8px;
+  border-radius: 10px;
+  text-align: center;
+}
+.redeem .promo-code {
+  gap: 6px;
+  padding: 5px 5px 5px 12px;
+  margin: 12px 0 0;
+  border-color: #cbdbfb;
+}
+.redeem code {
+  user-select: all;
+  -webkit-user-select: all;
+  font-size: clamp(14px, 4.3vw, 18px);
+  font-weight: 650;
+  font-variant-numeric: slashed-zero;
+}
+.redeem .promo-code button {
+  padding-inline: 9px;
+  min-height: 44px;
+  border-radius: 6px;
+  font-size: 14px;
+  background: #e5eeff;
+}
+.redeem p.check,
+.redeem p[data-copy-status],
+.redeem summary,
+.guide-install {
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: 600;
+}
+.redeem summary,
+.guide-install {
+  padding-block: 11px;
+  cursor: pointer;
+}
+.guide-install {
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.redeem .button:not([hidden]) + .guide-install {
+  display: block;
+  text-align: center;
+}
+.redeem p.renewal {
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+.redeem section > details {
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.redeem details[open] summary {
+  padding-bottom: 3px;
+}
+@media (max-width: 360px) {
+  .redeem .promo-code {
+    flex-wrap: wrap;
+    padding-inline: 6px;
+    justify-content: center;
+  }
+}

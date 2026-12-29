@@ -49,7 +49,7 @@ test("every Pages page has working root links, assets and custom-domain metadata
   const pages = (await readdir(root, { recursive: true })).filter((name) =>
     name.endsWith(".html"),
   );
-  assert.equal(pages.length, 27);
+  assert.equal(pages.length, 29);
   for (const route of ["docs/photo-mcp/index.html", "en/docs/photo-mcp/index.html", "support/index.html", "en/support/index.html"])
     assert.ok(pages.includes(route), route);
   for (const name of pages) {
@@ -89,6 +89,21 @@ test("every Pages page has working root links, assets and custom-domain metadata
   const entry = await readFile(join(root, "assets/hero.js"), "utf8");
   for (const [, relative] of entry.matchAll(/import\(["']([^"']+)["']\)/g))
     await access(join(root, "assets", relative));
+});
+
+test("both promo guides have manual instructions, fixed stores and campaign-free metadata", async () => {
+  for (const [locale, other] of [["", "en/"], ["en/", ""]]) {
+    const html = await readFile(join(root, locale, "promo/guide/index.html"), "utf8");
+    assert.ok(html.includes(`href="/${other}promo/guide/"`));
+    assert.ok(html.includes(`page_location:'${publicUrl}${locale}promo/guide/',page_referrer:''`));
+    assert.ok(html.includes('<meta name="referrer" content="no-referrer"'));
+    assert.ok(html.includes('<meta name="robots" content="noindex"'));
+    assert.doesNotMatch(html, /[?&]code=|JSDCOMEBACK|BLUEWINGSME|http-equiv="refresh"/i);
+    assert.match(html, /<section id="ios">.*?href="https:\/\/apps.apple.com\//s);
+    assert.match(html, /<section id="android">.*?href="https:\/\/play.google.com\//s);
+    assert.ok(html.includes(locale ? "Redeem Offer Code" : "혜택 코드 사용"));
+    assert.ok(html.includes(locale ? "Redeem code" : "코드 사용"));
+  }
 });
 
 test("the two setup guides link to the published listings and expose all direct setup options without JavaScript", async () => {
