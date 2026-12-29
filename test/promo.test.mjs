@@ -202,22 +202,39 @@ test("Bluewings.me opens Apple directly on iPad and keeps Kakao's external brows
   assert.equal(kakao.visits.at(-1), redemption);
 });
 
-test("JSD shares a single code across Play copy, Apple redemption and the Kakao handoff", async t => {
-  t.mock.method(Date, "now", () => Date.parse("2026-12-29T10:00:00Z"));
+test("JSD shows the opening notice only on Android before 2 PM in Korea", t => {
+  t.mock.method(Date, "now", () => Date.parse("2026-12-29T04:59:59Z"));
+  for (const language of ["ko", "en"]) for (const search of ["?code=JSDCOMEBACK2027", "?code=JSDC0MEBACK2027"]) {
+    const play = page({ search, navigator: { ...android, language } });
+    assert.equal(play.status.textContent, copy[language].playJsdStart);
+    assert.equal(play.guide.hidden, true);
+    assert.equal(play.copy.onclick, undefined);
+    assert.deepEqual(play.visits, []);
+    assert.deepEqual(page({ search }).visits, [promotionInstallURL("JSDCOMEBACK2027", "ios")]);
+    assert.equal(page({ search: "?code=BLUEWINGSME", navigator: android }).playCode.textContent, "BLUEW1NGSME");
+  }
+});
+
+test("JSD uses digit 0 on Play and letter O for Apple redemption and Kakao on iOS", async t => {
+  t.mock.method(Date, "now", () => Date.parse("2026-12-29T05:00:00Z"));
   const search = "?code=JSDCOMEBACK2027";
+  const alias = "?code=JSDC0MEBACK2027";
   const target = "https://apps.apple.com/redeem?ctx=offercodes&id=6801591787&code=JSDCOMEBACK2027";
   for (const language of ["ko", "en"]) {
     let copied;
-    const play = page({ search: search.toLowerCase(), navigator: { ...android, language,
-      clipboard: { writeText: text => { copied = text; } } } });
-    assert.equal(play.guide.hidden, false);
-    assert.equal(play.playCode.textContent, "JSDCOMEBACK2027");
-    assert.equal(play.hint.textContent, copy[language].playNewSubscribers);
-    await play.copy.onclick();
-    assert.equal(copied, play.playCode.textContent);
-    assert.equal(play.open.href, promotionAndroidIntent("BLUEWINGSME", stores.android.url));
-    assert.deepEqual(play.visits, []);
-    const kakao = page({ search, navigator: { userAgent: "iPhone KAKAOTALK", language } });
+    for (const query of [search.toLowerCase(), alias]) {
+      const play = page({ search: query, navigator: { ...android, language,
+        clipboard: { writeText: text => { copied = text; } } } });
+      assert.equal(play.guide.hidden, false);
+      assert.equal(play.playCode.textContent, "JSDC0MEBACK2027");
+      assert.equal(play.hint.textContent, copy[language].playJsdHint);
+      await play.copy.onclick();
+      assert.equal(copied, play.playCode.textContent);
+      assert.equal(play.open.href, promotionAndroidIntent("BLUEWINGSME", stores.android.url));
+      assert.deepEqual(play.visits, []);
+      assert.deepEqual(page({ search: query }).visits, [target]);
+    }
+    const kakao = page({ search: alias, navigator: { userAgent: "iPhone KAKAOTALK", language } });
     assert.deepEqual(kakao.visits, ["kakaotalk://web/openExternal?url=" +
       encodeURIComponent("https://app.bluewings.photo/promo/" + search)]);
     kakao.redeem.onclick();

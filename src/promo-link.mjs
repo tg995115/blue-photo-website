@@ -4,9 +4,10 @@ import { detectPlatform, stores } from "./site.mjs";
 export const validPromotionCode = (code) => typeof code === "string" && /^[A-Za-z0-9]{1,64}$/.test(code);
 
 const offers = [
-  // Only this Play code uses a digit 1 in place of the letter I.
-  { code: "BLUEWINGSME", playCode: "BLUEW1NGSME" },
-  { code: "JSDCOMEBACK2027", playCode: "JSDCOMEBACK2027", endsAt: Date.parse("2027-01-11T00:00:00+09:00") },
+  // Play normalized I to 1 and O to 0. Keep the public spelling on Apple's redemption URLs.
+  { code: "BLUEWINGSME", playCode: "BLUEW1NGSME", hint: "playOfferHint" },
+  { code: "JSDCOMEBACK2027", playCode: "JSDC0MEBACK2027", hint: "playJsdHint",
+    playStartsAt: Date.parse("2026-12-29T14:00:00+09:00"), endsAt: Date.parse("2027-01-11T00:00:00+09:00") },
 ];
 
 export function customOffer(code) {

@@ -78,10 +78,13 @@ export function mountPromotionPage({ document, window, navigator, background = m
       }
     }
     if (arrival.action === "play-code") {
+      if (offer.playStartsAt && Date.now() < offer.playStartsAt) {
+        status.textContent = t.playJsdStart;
+        return;
+      }
       const guide = page.querySelector("[data-play-offer]");
       guide.querySelector("[data-play-code]").textContent = offer.playCode;
-      guide.querySelector("[data-play-hint]").textContent =
-        offer.playCode === offer.code ? t.playNewSubscribers : t.playOfferHint;
+      guide.querySelector("[data-play-hint]").textContent = t[offer.hint];
       guide.hidden = false;
       guide.querySelector("[data-copy]").onclick = async () => {
         const feedback = guide.querySelector("[data-copy-status]");
@@ -106,7 +109,7 @@ export function mountPromotionPage({ document, window, navigator, background = m
       window.location.replace(promotionAndroidIntent(code, new URL(download, window.location.href).href));
     } else if (arrival.action === "kakao-external") {
       const external = new URL(window.location.href);
-      external.search = new URLSearchParams({ code });
+      external.search = new URLSearchParams({ code: offer?.code ?? code });
       external.hash = "";
       window.location.replace(kakaoOpenExternal(external.href));
     } else if (arrival.action === "ios-scheme" || arrival.action === "app-scheme") {
