@@ -53,8 +53,8 @@ export function PromoGuide({ lang }) {
           </div>
           <details data-manual open>
             <summary>{ko ? "앱에서 직접 입력하는 방법" : "Enter your code manually"}</summary>
-            <p>{ko ? "카카오톡에서 열리지 않으면 Safari로 다시 열거나 블루포토 앱에서 직접 입력하세요." :
-              "If the link won’t open in KakaoTalk, try Safari or enter your code in Blue Photo."}</p>
+            <p>{ko ? "인스타그램이나 카카오톡에서 열리지 않으면 Safari로 다시 열거나 블루포토 앱에서 직접 입력하세요." :
+              "If the link won’t open in Instagram or KakaoTalk, try Safari or enter your code in Blue Photo."}</p>
             <code data-apple-code />
             <p>{ko ? "프로필 및 설정 → 프리미엄 구독하기 → 혜택 코드 사용" :
               "Profile & Settings → Subscribe to Premium → Redeem Offer Code"}</p>

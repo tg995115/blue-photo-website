@@ -477,7 +477,7 @@ test("청백적 handles both spellings and opens Play at 6 PM KST without delayi
     assert.equal(waiting.find("[data-hint]").textContent, copy[language].play1995Start);
     assert.equal(waiting.find("[data-play-offer]").hidden, true);
     assert.equal(waiting.find("[data-premium]").hidden, true);
-    assert.equal(waiting.find("[data-apple-hint]").textContent, copy[language].apple1995Hint);
+    assert.equal(waiting.find("[data-apple-hint]").textContent, copy[language].appleCommunityHint);
     assert.equal(page({ search, navigator: { ...android, language } }).status.textContent, copy[language].play1995Start);
     assert.deepEqual(page({ search }).visits, [target]);
   }
@@ -498,20 +498,56 @@ test("청백적 handles both spellings and opens Play at 6 PM KST without delayi
   }
 });
 
-test("청백적 guide, direct links and downloads close at midnight on March 1 KST", t => {
-  const search = "?code=bluewings1995";
-  let now = Date.parse("2027-02-28T14:59:59.999Z");
+test("Instagram opens the Apple offer immediately and copies the exact Play code from 9 PM KST", async t => {
+  let now = Date.parse("2027-01-01T11:59:59.999Z");
   t.mock.method(Date, "now", () => now);
-  assert.equal(page({ search, navigator: android }).guide.hidden, false);
-  now += 1;
-  for (const navigator of [ios, android]) {
-    const guide = promoGuide(navigator.userAgent, search);
-    assert.equal(guide.find("[data-guide-status]").textContent, copy.ko.promoClosed);
-    assert.equal(guide.find(".device-switch").hidden, true);
-    assert.deepEqual(page({ search, navigator }).visits, []);
-    assert.deepEqual(download({ search, navigator }).visits, []);
+  const search = "?code=Bluephoto2027&utm_source=ig&utm_content=link_in_bio&fbclid=click-id&igsh=abc%3D";
+  const target = "https://apps.apple.com/redeem?ctx=offercodes&id=6801591787&code=BLUEPHOTO2027";
+  for (const lang of ["ko", "en"]) {
+    const guide = promoGuide(ios.userAgent + " Instagram", search, lang);
+    assert.deepEqual(guide.visits, []);
+    assert.equal(guide.find("[data-apple-hint]").textContent, copy[lang].appleCommunityHint);
+    assert.equal(guide.find("[data-apple-code]").textContent, "BLUEPHOTO2027");
+    assert.equal(guide.find(".language-link").search, "?code=BLUEPHOTO2027");
+    guide.find("[data-redeem]").onclick();
+    assert.deepEqual(guide.visits, [target]);
+    const waiting = promoGuide(android.userAgent + " Instagram", search, lang);
+    assert.equal(waiting.find("[data-hint]").textContent, copy[lang].playInstagramStart);
+    assert.equal(waiting.find("[data-play-offer]").hidden, true);
+    assert.equal(waiting.find("[data-premium]").hidden, true);
   }
+  now++;
+  for (const query of [search, "?code=BLUEPH0T02027"]) {
+    const guide = promoGuide(android.userAgent + " Instagram", query);
+    assert.equal(guide.find("#android").hidden, false);
+    assert.equal(guide.find("[data-play-offer]").hidden, false);
+    assert.equal(guide.find("[data-hint]").textContent, copy.ko.playInstagramHint);
+    await guide.find("[data-copy]").onclick();
+    assert.deepEqual(guide.copied, ["BLUEPH0T02027"]);
+    assert.equal(page({ search: query, navigator: android }).playCode.textContent, "BLUEPH0T02027");
+    assert.deepEqual(page({ search: query }).visits, [target]);
+    assert.doesNotMatch(guide.find("[data-store-platform=android]").href, /fbclid|igsh|click-id|link_in_bio/);
+  }
+  for (const extra of ["&code=OTHER", "&fbclid=second", "&next=evil", "&igshid=bad%26key"])
+    assert.equal(parsePromotionCode(search + extra), null);
+  assert.equal(parsePromotionCode("?code=UNKNOWN&fbclid=abc"), null);
 });
+
+for (const search of ["?code=bluewings1995", "?code=Bluephoto2027"]) {
+  test(`${search} guide, direct links and downloads close at midnight on March 1 KST`, t => {
+    let now = Date.parse("2027-02-28T14:59:59.999Z");
+    t.mock.method(Date, "now", () => now);
+    assert.equal(page({ search, navigator: android }).guide.hidden, false);
+    now += 1;
+    for (const navigator of [ios, android]) {
+      const guide = promoGuide(navigator.userAgent, search);
+      assert.equal(guide.find("[data-guide-status]").textContent, copy.ko.promoClosed);
+      assert.equal(guide.find(".device-switch").hidden, true);
+      assert.deepEqual(page({ search, navigator }).visits, []);
+      assert.deepEqual(download({ search, navigator }).visits, []);
+    }
+  });
+}
 
 test("community installation buttons, Android fallback and download routes agree on the Play referrer", t => {
   t.mock.method(Date, "now", () => Date.parse("2027-01-02T00:00:00Z"));
@@ -519,6 +555,7 @@ test("community installation buttons, Android fallback and download routes agree
     ["JSDCOMEBACK2027", "JSDC0MEBACK2027", "jsd", "bp27_jsd"],
     ["BLUEWINGSME", "BLUEW1NGSME", "subeulmi", "bp27_sbm"],
     ["BLUEWINGS1995", "BLUEW1NGS1995", "cheongbaekjeok", "bp27_cbj"],
+    ["BLUEPHOTO2027", "BLUEPH0T02027", "junki_instagram", "bp27_ig"],
   ]) {
     const search = "?code=" + alias.toLowerCase();
     const direct = page({ search, navigator: android });

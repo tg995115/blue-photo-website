@@ -6,8 +6,10 @@ export const validPromotionCode = (code) => typeof code === "string" && /^[A-Za-
 const offers = [
   // Play normalized I to 1 and O to 0. Keep the public spelling on Apple's redemption URLs.
   { code: "BLUEWINGSME", playCode: "BLUEW1NGSME", source: "subeulmi", campaignId: "bp27_sbm", hint: "playOfferHint" },
-  { code: "BLUEWINGS1995", playCode: "BLUEW1NGS1995", source: "cheongbaekjeok", campaignId: "bp27_cbj", hint: "play1995Hint", appleHint: "apple1995Hint",
+  { code: "BLUEWINGS1995", playCode: "BLUEW1NGS1995", source: "cheongbaekjeok", campaignId: "bp27_cbj", hint: "play1995Hint", appleHint: "appleCommunityHint",
     startHint: "play1995Start", playStartsAt: Date.parse("2027-01-01T18:00:00+09:00"), endsAt: Date.parse("2027-03-01T00:00:00+09:00") },
+  { code: "BLUEPHOTO2027", playCode: "BLUEPH0T02027", source: "junki_instagram", campaignId: "bp27_ig", hint: "playInstagramHint", appleHint: "appleCommunityHint",
+    startHint: "playInstagramStart", playStartsAt: Date.parse("2027-01-01T21:00:00+09:00"), endsAt: Date.parse("2027-03-01T00:00:00+09:00") },
   { code: "JSDCOMEBACK2027", playCode: "JSDC0MEBACK2027", source: "jsd", campaignId: "bp27_jsd", hint: "playJsdHint", startHint: "playJsdStart",
     playStartsAt: Date.parse("2026-12-29T14:00:00+09:00"), endsAt: Date.parse("2027-01-11T00:00:00+09:00") },
 ];
@@ -44,6 +46,8 @@ export function parsePromotionCode(search) {
     else if (part === "preview=1") continue;
     // Allow tagged community links, but the reviewed code alone determines attribution.
     else if (/^utm_(source|medium|campaign|id|content|term)=[A-Za-z0-9._~-]{1,100}$/.test(part)) tagged = true;
+    // Ignore Instagram's link identifiers. Never forward them to a store or analytics.
+    else if (/^(fbclid|igsh|igshid)=[A-Za-z0-9._~-]{1,512}(?:%3[Dd]|=){0,2}$/.test(part)) tagged = true;
     else return null;
   }
   if (tagged && !customOffer(code)) return null;

@@ -460,7 +460,7 @@ function Document({
             />
             <script
               type="module"
-              src={asset("analytics.js?v=2")}
+              src={asset("analytics.js?v=3")}
               data-ga-id={buildConfig.gaMeasurementId}
               data-ga-page={privateLink ? url : undefined}
             />
@@ -468,14 +468,14 @@ function Document({
         )}
         {kind === "landing" && <script type="module" src={asset("hero.js")} />}
         {kind === "download" && (
-          <script type="module" src={asset("download.js?v=2")} />
+          <script type="module" src={asset("download.js?v=3")} />
         )}
         {kind === "promo" && (
-          <script type="module" src={asset("promo.js?v=3")} />
+          <script type="module" src={asset("promo.js?v=4")} />
         )}
         {kind === "open" && <script type="module" src={asset("open.js")} />}
         {kind === "support" && <script type="module" src={asset("support.js")} />}
-        {kind === "promo-guide" && <script type="module" src={asset("promo-guide.js?v=2")} />}
+        {kind === "promo-guide" && <script type="module" src={asset("promo-guide.js?v=3")} />}
         {kind === "connect" && <script type="module" src={asset("connect.js")} />}
       </head>
       <body>

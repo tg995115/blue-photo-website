@@ -25,6 +25,7 @@ Keep sharing the original code links. The direct page, guide and download pages 
 | 제수들 | jsd | premium_2027_jsd | bp27_jsd |
 | 수블미 | subeulmi | premium_2027_subeulmi | bp27_sbm |
 | 청백적 | cheongbaekjeok | premium_2027_cheongbaekjeok | bp27_cbj |
+| [준기 인스타그램](https://app.bluewings.photo/promo/guide/?code=Bluephoto2027) | junki_instagram | premium_2027_junki_instagram | bp27_ig |
 
 Use **Traffic acquisition → Session campaign** in the website property for visits. For Google Play installs that lead to a first open, check **User acquisition → First user campaign** in the separate native app property. The campaign identifies the link, so a forwarded link retains the original community. A web `store_exit` event counts a handoff. Only store reporting establishes redemptions. The Apple redemption link stays unchanged and does not carry these tags into iOS.
 

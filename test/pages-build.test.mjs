@@ -99,7 +99,7 @@ test("both promo guides have manual instructions, fixed stores and campaign-free
     assert.ok(html.includes(`data-ga-page="${publicUrl}${locale}promo/guide/"`));
     assert.ok(html.includes('<meta name="referrer" content="no-referrer"'));
     assert.ok(html.includes('<meta name="robots" content="noindex"'));
-    assert.doesNotMatch(html, /[?&]code=|JSDCOMEBACK|BLUEWINGSME|BLUEW[I1]NGS1995|http-equiv="refresh"/i);
+    assert.doesNotMatch(html, /[?&]code=|JSDCOMEBACK|BLUEWINGSME|BLUEW[I1]NGS1995|BLUEPH[O0]T[O0]2027|http-equiv="refresh"/i);
     assert.match(html, /<section id="ios">.*?href="https:\/\/apps.apple.com\//s);
     assert.match(html, /<section id="android">.*?href="https:\/\/play.google.com\//s);
     assert.ok(html.includes(locale ? "Redeem Offer Code" : "혜택 코드 사용"));
@@ -180,6 +180,7 @@ test("the production tag configures a single sanitized first page view for each 
       ["JSDC0MEBACK2027", "jsd", "bp27_jsd"],
       ["bluewingsme", "subeulmi", "bp27_sbm"],
       ["bluewings1995", "cheongbaekjeok", "bp27_cbj"],
+      ["Bluephoto2027&fbclid=test-click", "junki_instagram", "bp27_ig"],
     ]) {
       const commands = configure(url, "?utm_source=spoof&code=" + code + "&utm_id=spoof");
       assert.deepEqual(Array.from(commands, cmd => cmd[0]), ["js", "config"]);
