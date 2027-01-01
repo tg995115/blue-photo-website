@@ -38,10 +38,17 @@ export function appLink(path) {
   return `bluephoto://app${path}`;
 }
 
-export function androidIntent(path) {
+export function playStoreURL(referrer) {
+  if (!referrer) return stores.android.url;
+  const url = new URL(stores.android.url);
+  url.searchParams.set("referrer", new URLSearchParams(referrer).toString());
+  return url.href;
+}
+
+export function androidIntent(path, referrer) {
   return (
     `intent://app${path}#Intent;scheme=bluephoto;package=${ANDROID_PACKAGE};` +
-    `S.browser_fallback_url=${encodeURIComponent(stores.android.url)};end`
+    `S.browser_fallback_url=${encodeURIComponent(playStoreURL(referrer))};end`
   );
 }
 

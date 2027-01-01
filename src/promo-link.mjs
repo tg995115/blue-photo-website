@@ -1,14 +1,14 @@
-import { ANDROID_PACKAGE, androidIntent } from "./open-link.mjs";
+import { ANDROID_PACKAGE, androidIntent, playStoreURL } from "./open-link.mjs";
 import { detectPlatform, stores } from "./site.mjs";
 
 export const validPromotionCode = (code) => typeof code === "string" && /^[A-Za-z0-9]{1,64}$/.test(code);
 
 const offers = [
   // Play normalized I to 1 and O to 0. Keep the public spelling on Apple's redemption URLs.
-  { code: "BLUEWINGSME", playCode: "BLUEW1NGSME", hint: "playOfferHint" },
-  { code: "BLUEWINGS1995", playCode: "BLUEW1NGS1995", hint: "play1995Hint", appleHint: "apple1995Hint",
+  { code: "BLUEWINGSME", playCode: "BLUEW1NGSME", source: "subeulmi", campaignId: "bp27_sbm", hint: "playOfferHint" },
+  { code: "BLUEWINGS1995", playCode: "BLUEW1NGS1995", source: "cheongbaekjeok", campaignId: "bp27_cbj", hint: "play1995Hint", appleHint: "apple1995Hint",
     startHint: "play1995Start", playStartsAt: Date.parse("2027-01-01T18:00:00+09:00"), endsAt: Date.parse("2027-03-01T00:00:00+09:00") },
-  { code: "JSDCOMEBACK2027", playCode: "JSDC0MEBACK2027", hint: "playJsdHint", startHint: "playJsdStart",
+  { code: "JSDCOMEBACK2027", playCode: "JSDC0MEBACK2027", source: "jsd", campaignId: "bp27_jsd", hint: "playJsdHint", startHint: "playJsdStart",
     playStartsAt: Date.parse("2026-12-29T14:00:00+09:00"), endsAt: Date.parse("2027-01-11T00:00:00+09:00") },
 ];
 
@@ -17,11 +17,37 @@ export function customOffer(code) {
   return offers.find(offer => offer.code === value || offer.playCode === value);
 }
 
+// Both stores' spellings map to the same public campaign. Never copy query values into analytics.
+export function promotionCampaign(code) {
+  const offer = customOffer(code);
+  if (!offer) return null;
+  return {
+    utm_source: offer.source,
+    utm_medium: "referral",
+    utm_campaign: `premium_2027_${offer.source}`,
+    utm_id: offer.campaignId,
+  };
+}
+
 const linkCode = code => customOffer(code)?.code ?? code;
 
 export function parsePromotionCode(search) {
-  if (typeof search !== "string" || !/^\?(?:code=[A-Za-z0-9]{1,64}(?:&preview=1)?|preview=1&code=[A-Za-z0-9]{1,64})$/.test(search)) return null;
-  return linkCode(new URLSearchParams(search).get("code"));
+  if (typeof search !== "string" || !search.startsWith("?")) return null;
+  const seen = new Set();
+  let code = null;
+  let tagged = false;
+  for (const part of search.slice(1).split("&")) {
+    const key = part.split("=", 1)[0];
+    if (seen.has(key)) return null;
+    seen.add(key);
+    if (/^code=[A-Za-z0-9]{1,64}$/.test(part)) code = part.slice(5);
+    else if (part === "preview=1") continue;
+    // Allow tagged community links, but the reviewed code alone determines attribution.
+    else if (/^utm_(source|medium|campaign|id|content|term)=[A-Za-z0-9._~-]{1,100}$/.test(part)) tagged = true;
+    else return null;
+  }
+  if (tagged && !customOffer(code)) return null;
+  return linkCode(code);
 }
 
 export function promotionAppLink(code) {
@@ -36,10 +62,8 @@ export function promotionInstallURL(code, platform) {
     return url.href;
   }
   if (platform === "android") {
-    if (customOffer(code)) return stores.android.url;
-    const url = new URL(stores.android.url);
-    url.searchParams.set("referrer", new URLSearchParams({ promotion_code: code }).toString());
-    return url.href;
+    // Community codes are typed in the purchase sheet. Only legacy offers use the app's code referrer.
+    return playStoreURL(promotionCampaign(code) ?? { promotion_code: code });
   }
   return null;
 }
@@ -48,13 +72,16 @@ export function promotionDownloadURL(code, downloadPath, platform = null) {
   if (!validPromotionCode(code) || typeof downloadPath !== "string" ||
     !/^\/(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*download\/$/.test(downloadPath) ||
     platform !== null && !Object.hasOwn(stores, platform)) return null;
-  if (platform === "android" && customOffer(code)) return `${downloadPath}android/`;
+  // A manual Play badge must still work if the automatic redirect was blocked.
+  if (platform === "android" && customOffer(code)) return promotionInstallURL(code, platform);
   return `${downloadPath}${platform === null ? "" : `${platform}/`}?code=${linkCode(code)}`;
 }
 
 export function promotionAndroidIntent(code, fallback) {
-  if (!validPromotionCode(code) || typeof fallback !== "string") return null;
-  if (customOffer(code)) return androidIntent("/premium");
+  if (!validPromotionCode(code)) return null;
+  const campaign = promotionCampaign(code);
+  if (campaign) return androidIntent("/premium", campaign);
+  if (typeof fallback !== "string") return null;
   return `intent://app/premium?code=${code}#Intent;scheme=bluephoto;package=${ANDROID_PACKAGE};` +
     `S.browser_fallback_url=${encodeURIComponent(fallback)};end`;
 }

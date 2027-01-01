@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir, stat, access } from "node:fs/promises";
@@ -95,7 +96,7 @@ test("both promo guides have manual instructions, fixed stores and campaign-free
   for (const [locale, other] of [["", "en/"], ["en/", ""]]) {
     const html = await readFile(join(root, locale, "promo/guide/index.html"), "utf8");
     assert.ok(html.includes(`href="/${other}promo/guide/"`));
-    assert.ok(html.includes(`page_location:'${publicUrl}${locale}promo/guide/',page_referrer:''`));
+    assert.ok(html.includes(`data-ga-page="${publicUrl}${locale}promo/guide/"`));
     assert.ok(html.includes('<meta name="referrer" content="no-referrer"'));
     assert.ok(html.includes('<meta name="robots" content="noindex"'));
     assert.doesNotMatch(html, /[?&]code=|JSDCOMEBACK|BLUEWINGSME|BLUEW[I1]NGS1995|http-equiv="refresh"/i);
@@ -160,4 +161,41 @@ test("Pages keeps the tested redirect script, legal files, AdMob record and cust
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)];
   assert.ok(locations.length > 0);
   for (const [, location] of locations) assert.ok(location.startsWith(publicUrl));
+});
+
+test("the production tag configures a single sanitized first page view for each community and locale", async () => {
+  const script = await readFile(join(root, "assets/analytics.js"), "utf8");
+  const configure = (gaPage, search) => {
+    const window = { location: { search } };
+    const document = {
+      querySelector: () => ({ dataset: { gaId: "G-8LWN209BF9", gaPage } }),
+      addEventListener() {},
+    };
+    runInNewContext(script, { window, document, URL, URLSearchParams });
+    return (window.dataLayer ?? []).map(command => Array.from(command));
+  };
+  for (const route of ["promo/", "en/promo/guide/", "download/android/"]) {
+    const url = publicUrl + route;
+    for (const [code, source, id] of [
+      ["JSDC0MEBACK2027", "jsd", "bp27_jsd"],
+      ["bluewingsme", "subeulmi", "bp27_sbm"],
+      ["bluewings1995", "cheongbaekjeok", "bp27_cbj"],
+    ]) {
+      const commands = configure(url, "?utm_source=spoof&code=" + code + "&utm_id=spoof");
+      assert.deepEqual(Array.from(commands, cmd => cmd[0]), ["js", "config"]);
+      const [, measurementId, config] = commands[1];
+      assert.equal(measurementId, "G-8LWN209BF9");
+      assert.equal(config.page_referrer, "");
+      const location = new URL(config.page_location);
+      assert.equal(location.origin + location.pathname, url);
+      assert.deepEqual(Object.fromEntries(location.searchParams), {
+        utm_source: source, utm_medium: "referral", utm_campaign: "premium_2027_" + source, utm_id: id,
+      });
+    }
+    for (const query of ["", "?code=PRIVATE123", "?code=BLUEWINGSME&code=UNKNOWN", "?utm_source=fake"]) {
+      assert.equal(configure(url, query)[1][2].page_location, url);
+    }
+    assert.equal(configure(url, "?code=BLUEWINGSME&preview=1").length, 0);
+  }
+  assert.deepEqual(configure(undefined, "?utm_source=normal")[1], ["config", "G-8LWN209BF9"]);
 });

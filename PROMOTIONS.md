@@ -16,6 +16,20 @@ The guide stays on the page until the visitor chooses an action. The language sw
 
 The existing `/promo/?code=CODE` and `/en/promo/?code=CODE` routes remain direct links. For known offers they open Apple redemption or show Play instructions. Other valid codes retain the app-link flow. Add `&preview=1` to the direct route to suppress automatic navigation during review. Store confirmation, app account linking and purchase verification remain separate from website navigation.
 
+## Campaign attribution
+
+Keep sharing the original code links. The direct page, guide and download pages map both store spellings to the same fixed campaign. The website sends a canonical page location with these tags and an empty referrer to GA4. The Play listing links and the Android intent fallback carry the same tags inside the Play install referrer. The medium is `referral`.
+
+| Community | utm_source | utm_campaign | utm_id |
+| --- | --- | --- | --- |
+| 제수들 | jsd | premium_2027_jsd | bp27_jsd |
+| 수블미 | subeulmi | premium_2027_subeulmi | bp27_sbm |
+| 청백적 | cheongbaekjeok | premium_2027_cheongbaekjeok | bp27_cbj |
+
+Use **Traffic acquisition → Session campaign** in the website property for visits. For Google Play installs that lead to a first open, check **User acquisition → First user campaign** in the separate native app property. The campaign identifies the link, so a forwarded link retains the original community. A web `store_exit` event counts a handoff. Only store reporting establishes redemptions. The Apple redemption link stays unchanged and does not carry these tags into iOS.
+
+Unknown codes and caller-supplied campaign values are excluded from analytics attribution. Use `&preview=1` for a web preview without GA4 events.
+
 ## Store references
 
 - [Apple subscription offer codes](https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-subscription-offer-codes)

@@ -1,11 +1,12 @@
 import { mountBackground } from "./open-background.mjs";
 import { kakaoOpenExternal, pageLanguage } from "./open-link.mjs";
 import { slogans } from "./slogans.mjs";
-import { copy, stores } from "./site.mjs";
+import { trackStoreExit } from "./analytics.mjs";
+import { copy } from "./site.mjs";
 import { customOffer, parsePromotionCode, planPromotion, promotionAppLink, promotionAndroidIntent,
   promotionDownloadURL, promotionInstallURL, validPromotionCode } from "./promo-link.mjs";
 
-export function mountPromotionPage({ document, window, navigator, background = mountBackground }) {
+export function mountPromotionPage({ document, window, navigator, background = mountBackground, track = trackStoreExit }) {
   const page = document.querySelector("[data-promotion]");
   if (!page) return;
   const status = page.querySelector("[data-promotion-status]");
@@ -68,7 +69,8 @@ export function mountPromotionPage({ document, window, navigator, background = m
       // Apple checks eligibility here, including people who already subscribe.
       if (arrival.action === "apple-redeem" || arrival.action === "kakao-external") {
         const button = page.querySelector("[data-apple-redeem]");
-        const openAppStore = () => window.location.replace(promotionInstallURL(code, "ios"));
+        const openAppStore = () => track("ios", "promo", () =>
+          window.location.replace(promotionInstallURL(code, "ios")));
         button.onclick = openAppStore;
         button.hidden = false;
         if (arrival.action === "apple-redeem") {
@@ -96,7 +98,8 @@ export function mountPromotionPage({ document, window, navigator, background = m
         }
       };
       const link = guide.querySelector("[data-open-premium]");
-      link.href = promotionAndroidIntent(offer.playCode, stores.android.url);
+      link.href = promotionAndroidIntent(offer.playCode);
+      guide.querySelector("[data-store-platform=android]").href = promotionInstallURL(code, "android");
       link.hidden = false;
       return;
     }

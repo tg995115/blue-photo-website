@@ -1,8 +1,9 @@
 import { copy, detectPlatform } from "./site.mjs";
-import { customOffer, parsePromotionCode, promotionInstallURL } from "./promo-link.mjs";
-import { androidIntent, kakaoOpenExternal } from "./open-link.mjs";
+import { trackStoreExit } from "./analytics.mjs";
+import { customOffer, parsePromotionCode, promotionAndroidIntent, promotionInstallURL } from "./promo-link.mjs";
+import { kakaoOpenExternal } from "./open-link.mjs";
 
-export function mountPromoGuide({ document, window, navigator }) {
+export function mountPromoGuide({ document, window, navigator, track = trackStoreExit }) {
   const el = selector => document.querySelector(selector);
   const lang = document.documentElement.lang;
   const t = copy[lang];
@@ -30,18 +31,23 @@ export function mountPromoGuide({ document, window, navigator }) {
     if (location.search) status.textContent = t.promoMissingBody;
     return;
   }
-  language.search = new URLSearchParams({ code: offer.code }).toString();
+  const linkParams = new URLSearchParams({ code: offer.code });
+  if (new URLSearchParams(location.search).get("preview") === "1") linkParams.set("preview", "1");
+  language.search = linkParams.toString();
   el("[data-apple-code]").textContent = offer.code;
   if (offer.appleHint) el("[data-apple-hint]").textContent = t[offer.appleHint];
   el("[data-manual]").open = false;
   el("[data-redeem]").onclick = () => {
     const external = platform === "ios" && /KAKAOTALK/i.test(navigator.userAgent);
-    location.assign(external
-      ? kakaoOpenExternal(new URL(`../?code=${offer.code}`, location.href).href)
-      : promotionInstallURL(offer.code, "ios"));
+    if (external) {
+      location.assign(kakaoOpenExternal(new URL(`../?code=${offer.code}`, location.href).href));
+      return;
+    }
+    track("ios", "promo", () => location.assign(promotionInstallURL(offer.code, "ios")));
   };
   el("[data-play-code]").textContent = offer.playCode;
-  el("[data-premium]").href = androidIntent("/premium");
+  el("[data-premium]").href = promotionAndroidIntent(offer.code);
+  el("[data-store-platform=android]").href = promotionInstallURL(offer.code, "android");
   el("[data-copy]").onclick = async () => {
     const feedback = el("[data-copy-status]");
     try {

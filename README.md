@@ -76,6 +76,8 @@ The single GA4 web stream for the official website uses measurement ID `G-8LWN20
 
 GA4 records page views and a `store_exit` event when a visitor leaves for a reviewed App Store, Google Play, or Microsoft Store destination. The event has `platform` (`ios`, `android`, or `windows`) and `source` (`download_auto`, `download_manual`, or `promo`). Register `platform` as an event-scoped custom dimension in GA4 to break down reports by store. The custom event does not include a promo code or destination URL. Automatic outbound-click measurement configured in the GA4 stream is separate from this custom event and should be reviewed before publishing campaign links.
 
+Recognized [community links](PROMOTIONS.md#campaign-attribution) supply campaign tags on the first page view and on Play installation links. GA4 receives only the approved campaign fields in the page location for those routes.
+
 The redirect waits at most 700 ms for the analytics callback, then opens the store even if the tag is blocked. This tag is a website stream; the iOS and Android apps do not need separate website measurement IDs.
 
 ## Editing content

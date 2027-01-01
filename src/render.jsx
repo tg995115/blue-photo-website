@@ -267,7 +267,8 @@ function PlayCodeGuide({ lang }) {
       </ol>
       <p className="promo-note" {...text("playOfferTerms")} />
       <a className="button primary" data-open-premium hidden {...text("playOfferOpen")} />
-      <a className="text-link" href={stores.android.url} {...text("playOfferInstall")} />
+      <a className="text-link" href={stores.android.url} data-store-platform="android"
+        data-store-source="promo" {...text("playOfferInstall")} />
     </section>
   );
 }
@@ -458,23 +459,23 @@ function Document({
               src={`https://www.googletagmanager.com/gtag/js?id=${buildConfig.gaMeasurementId}`}
             />
             <script
-              dangerouslySetInnerHTML={{
-                __html: `window.bluePhotoAnalyticsEnabled=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};window.gtag('js',new Date());window.gtag('config','${buildConfig.gaMeasurementId}'${privateLink ? `,{page_location:'${url}',page_referrer:''}` : ""});`,
-              }}
+              type="module"
+              src={asset("analytics.js?v=2")}
+              data-ga-id={buildConfig.gaMeasurementId}
+              data-ga-page={privateLink ? url : undefined}
             />
-            <script type="module" src={asset("analytics.js")} />
           </>
         )}
         {kind === "landing" && <script type="module" src={asset("hero.js")} />}
         {kind === "download" && (
-          <script type="module" src={asset("download.js")} />
+          <script type="module" src={asset("download.js?v=2")} />
         )}
         {kind === "promo" && (
-          <script type="module" src={asset("promo.js?v=2")} />
+          <script type="module" src={asset("promo.js?v=3")} />
         )}
         {kind === "open" && <script type="module" src={asset("open.js")} />}
         {kind === "support" && <script type="module" src={asset("support.js")} />}
-        {kind === "promo-guide" && <script type="module" src={asset("promo-guide.js")} />}
+        {kind === "promo-guide" && <script type="module" src={asset("promo-guide.js?v=2")} />}
         {kind === "connect" && <script type="module" src={asset("connect.js")} />}
       </head>
       <body>

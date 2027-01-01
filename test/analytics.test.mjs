@@ -50,6 +50,7 @@ test("manual store links send their platform before leaving the website", async 
     let platform;
     let destination;
     globalThis.document = {
+      querySelector: () => null,
       addEventListener: (type, handler) => {
         assert.equal(type, "click");
         clickHandler = handler;
@@ -84,5 +85,25 @@ test("manual store links send their platform before leaving the website", async 
   } finally {
     globalThis.window = previousWindow;
     globalThis.document = previousDocument;
+  }
+});
+
+test("a blocked analytics tag cannot stall or repeat an Apple offer handoff", () => {
+  const previousWindow = globalThis.window;
+  let release, callback, visits = 0;
+  try {
+    globalThis.window = {
+      bluePhotoAnalyticsEnabled: true,
+      gtag: (_, __, event) => { callback = event.event_callback; },
+      setTimeout: (finish, delay) => { assert.equal(delay, 700); release = finish; return 1; },
+      clearTimeout() {},
+    };
+    trackStoreExit("ios", "promo", () => visits++);
+    assert.equal(visits, 0);
+    release();
+    callback();
+    assert.equal(visits, 1);
+  } finally {
+    globalThis.window = previousWindow;
   }
 });
