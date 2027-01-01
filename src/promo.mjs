@@ -79,7 +79,7 @@ export function mountPromotionPage({ document, window, navigator, background = m
     }
     if (arrival.action === "play-code") {
       if (offer.playStartsAt && Date.now() < offer.playStartsAt) {
-        status.textContent = t.playJsdStart;
+        status.textContent = t[offer.startHint];
         return;
       }
       const guide = page.querySelector("[data-play-offer]");

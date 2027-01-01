@@ -32,6 +32,7 @@ export function mountPromoGuide({ document, window, navigator }) {
   }
   language.search = new URLSearchParams({ code: offer.code }).toString();
   el("[data-apple-code]").textContent = offer.code;
+  if (offer.appleHint) el("[data-apple-hint]").textContent = t[offer.appleHint];
   el("[data-manual]").open = false;
   el("[data-redeem]").onclick = () => {
     const external = platform === "ios" && /KAKAOTALK/i.test(navigator.userAgent);
@@ -69,7 +70,7 @@ export function mountPromoGuide({ document, window, navigator }) {
     el("[data-apple-offer]").hidden = false;
     el("[data-play-offer]").hidden = waiting;
     el("[data-premium]").hidden = waiting || platform !== "android";
-    el("[data-hint]").textContent = waiting ? t.playJsdStart : t[offer.hint];
+    el("[data-hint]").textContent = t[waiting ? offer.startHint : offer.hint];
     const next = waiting ? offer.playStartsAt : offer.endsAt;
     if (next) timer = window.setTimeout(refresh, Math.min(next - now, 2_147_483_647));
   }

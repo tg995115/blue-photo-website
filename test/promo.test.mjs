@@ -462,3 +462,49 @@ test("guide withholds campaign actions before Play opens, after closing and for 
     assert.equal(invalid.find(".language-link").search, "");
   }
 });
+
+test("청백적 handles both spellings and opens Play at 6 PM KST without delaying Apple", async t => {
+  let now = Date.parse("2027-01-01T08:59:59.999Z");
+  t.mock.method(Date, "now", () => now);
+  const target = "https://apps.apple.com/redeem?ctx=offercodes&id=6801591787&code=BLUEWINGS1995";
+  for (const language of ["ko", "en"]) {
+    const search = "?code=bluewings1995";
+    const waiting = promoGuide(android.userAgent, search, language);
+    assert.equal(waiting.find("[data-hint]").textContent, copy[language].play1995Start);
+    assert.equal(waiting.find("[data-play-offer]").hidden, true);
+    assert.equal(waiting.find("[data-premium]").hidden, true);
+    assert.equal(waiting.find("[data-apple-hint]").textContent, copy[language].apple1995Hint);
+    assert.equal(page({ search, navigator: { ...android, language } }).status.textContent, copy[language].play1995Start);
+    assert.deepEqual(page({ search }).visits, [target]);
+  }
+  now += 1;
+  for (const search of ["?code=bluewings1995", "?code=BLUEW1NGS1995"]) {
+    const guide = promoGuide(android.userAgent, search);
+    assert.deepEqual(guide.visits, []);
+    assert.match(guide.find("[data-guide-status]").textContent, /2027년 2월 28일/);
+    assert.equal(guide.find("[data-play-offer]").hidden, false);
+    assert.equal(guide.find("[data-hint]").textContent, copy.ko.play1995Hint);
+    await guide.find("[data-copy]").onclick();
+    assert.deepEqual(guide.copied, ["BLUEW1NGS1995"]);
+    assert.equal(page({ search, navigator: android }).playCode.textContent, "BLUEW1NGS1995");
+    assert.equal(guide.find("[data-apple-code]").textContent, "BLUEWINGS1995");
+    guide.find("[data-redeem]").onclick();
+    assert.deepEqual(guide.visits, [target]);
+    assert.deepEqual(download({ search, navigator: android }).visits, [stores.android.url]);
+  }
+});
+
+test("청백적 guide, direct links and downloads close at midnight on March 1 KST", t => {
+  const search = "?code=bluewings1995";
+  let now = Date.parse("2027-02-28T14:59:59.999Z");
+  t.mock.method(Date, "now", () => now);
+  assert.equal(page({ search, navigator: android }).guide.hidden, false);
+  now += 1;
+  for (const navigator of [ios, android]) {
+    const guide = promoGuide(navigator.userAgent, search);
+    assert.equal(guide.find("[data-guide-status]").textContent, copy.ko.promoClosed);
+    assert.equal(guide.find(".device-switch").hidden, true);
+    assert.deepEqual(page({ search, navigator }).visits, []);
+    assert.deepEqual(download({ search, navigator }).visits, []);
+  }
+});

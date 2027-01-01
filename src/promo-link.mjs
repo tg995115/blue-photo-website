@@ -6,7 +6,9 @@ export const validPromotionCode = (code) => typeof code === "string" && /^[A-Za-
 const offers = [
   // Play normalized I to 1 and O to 0. Keep the public spelling on Apple's redemption URLs.
   { code: "BLUEWINGSME", playCode: "BLUEW1NGSME", hint: "playOfferHint" },
-  { code: "JSDCOMEBACK2027", playCode: "JSDC0MEBACK2027", hint: "playJsdHint",
+  { code: "BLUEWINGS1995", playCode: "BLUEW1NGS1995", hint: "play1995Hint", appleHint: "apple1995Hint",
+    startHint: "play1995Start", playStartsAt: Date.parse("2027-01-01T18:00:00+09:00"), endsAt: Date.parse("2027-03-01T00:00:00+09:00") },
+  { code: "JSDCOMEBACK2027", playCode: "JSDC0MEBACK2027", hint: "playJsdHint", startHint: "playJsdStart",
     playStartsAt: Date.parse("2026-12-29T14:00:00+09:00"), endsAt: Date.parse("2027-01-11T00:00:00+09:00") },
 ];
 

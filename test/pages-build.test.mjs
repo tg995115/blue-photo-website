@@ -98,7 +98,7 @@ test("both promo guides have manual instructions, fixed stores and campaign-free
     assert.ok(html.includes(`page_location:'${publicUrl}${locale}promo/guide/',page_referrer:''`));
     assert.ok(html.includes('<meta name="referrer" content="no-referrer"'));
     assert.ok(html.includes('<meta name="robots" content="noindex"'));
-    assert.doesNotMatch(html, /[?&]code=|JSDCOMEBACK|BLUEWINGSME|http-equiv="refresh"/i);
+    assert.doesNotMatch(html, /[?&]code=|JSDCOMEBACK|BLUEWINGSME|BLUEW[I1]NGS1995|http-equiv="refresh"/i);
     assert.match(html, /<section id="ios">.*?href="https:\/\/apps.apple.com\//s);
     assert.match(html, /<section id="android">.*?href="https:\/\/play.google.com\//s);
     assert.ok(html.includes(locale ? "Redeem Offer Code" : "혜택 코드 사용"));

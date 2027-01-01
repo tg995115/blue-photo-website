@@ -48,7 +48,7 @@ export function PromoGuide({ lang }) {
         <li>
           <strong>{ko ? "App Store 등록 화면을 여세요." : "Open the App Store."}</strong>
           <div data-apple-offer hidden>
-            <p>{ko ? "아래 버튼을 누르면 코드가 자동으로 입력돼요." : "Tap below to open the offer with your code filled in."}</p>
+            <p data-apple-hint>{ko ? "아래 버튼을 누르면 코드가 자동으로 입력돼요." : "Tap below to open the offer with your code filled in."}</p>
             <button type="button" className="button primary" data-redeem>{t.promoIosAction}</button>
           </div>
           <details data-manual open>
