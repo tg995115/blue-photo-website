@@ -4,34 +4,34 @@
     {
       "file": "public/legal/privacy-policy.ko.md",
       "language": "ko",
-      "version": "1.2",
-      "effectiveDate": "2026-10-05",
-      "previousVersion": "1.1",
-      "previousSourceCommit": "deab66557e8dd4d92b8e88227a91da3d962c891f",
-      "previousFileSha256": "2dec2fe7ce2d6aab9347754c6b95311c78cba27c233378950e31467b9d900a68",
+      "version": "1.3",
+      "effectiveDate": "2027-01-01",
+      "previousVersion": "1.2",
+      "previousSourceCommit": "2ceadd5959eafded3937fee8085f3d1a3242aca3",
+      "previousFileSha256": "31c384a36149c6b841a6343086ea2640666f4c7e97a967ef6b93d25ea29a4042",
       "originalVersion": "1.0",
       "originalSourceCommit": "79aaa7b13602ccce9291fc164b24ca2c3ea7a305",
       "originalFileSha256": "fb4f7b9b8b4df467c8e8106bc8ba9bcb70e2a6af90d080147821ac6b2a38c77b",
-      "fileSha256": "31c384a36149c6b841a6343086ea2640666f4c7e97a967ef6b93d25ea29a4042",
-      "renderedTextSha256": "0762eaec6b673d08edee017d32cba0ef04dd2e7550686ec0bdf92d901f8d29eb",
-      "normalizedCharacters": 4753,
-      "summary": "Added iOS and Android Firebase app analytics data collection, use and Google sharing; kept website analytics and the effective date."
+      "fileSha256": "215a71a7db34cd9cb43c25dcb739b7777d7dd76d366e3db214a536c365ddaad5",
+      "renderedTextSha256": "b3d3703e6f9b813ce95e43f40776941576d698a393adfb948e1ca830f65a1484",
+      "normalizedCharacters": 5064,
+      "summary": "Disclosed public catalog topics for server-side photo search counts, the shared server identifier, and cloud request logging."
     },
     {
       "file": "public/legal/privacy-policy.en.md",
       "language": "en",
-      "version": "1.2",
-      "effectiveDate": "2026-10-05",
-      "previousVersion": "1.1",
-      "previousSourceCommit": "deab66557e8dd4d92b8e88227a91da3d962c891f",
-      "previousFileSha256": "267e88f49717c0c951428be1c29b34739428ce8e815920e89c321f0f0e277df6",
+      "version": "1.3",
+      "effectiveDate": "2027-01-01",
+      "previousVersion": "1.2",
+      "previousSourceCommit": "2ceadd5959eafded3937fee8085f3d1a3242aca3",
+      "previousFileSha256": "bc619d61ff4043aac13e9fa1b5d75a32d313eb03cc08018dacfb6c3e9bd4baba",
       "originalVersion": "1.0",
       "originalSourceCommit": "79aaa7b13602ccce9291fc164b24ca2c3ea7a305",
       "originalFileSha256": "67d778189a03ef31fe16da2a0385197d07fc6afd5cb9b1cb17ed8ce168393bbb",
-      "fileSha256": "bc619d61ff4043aac13e9fa1b5d75a32d313eb03cc08018dacfb6c3e9bd4baba",
-      "renderedTextSha256": "963112c907f2166ef85d0068a3a4304aaf1be8a5e08e131c614ccbfefd802f05",
-      "normalizedCharacters": 10427,
-      "summary": "Added iOS and Android Firebase app analytics data collection, use and Google sharing; kept website analytics and the effective date."
+      "fileSha256": "44a66b6c3e3bcbe1ce3a05ae7673bc1bad7128d1d34839232104bf5b903b211d",
+      "renderedTextSha256": "5a806e59a90fe69132e1fa1a80c05c35bf231ef404418a034ca088361ed257c5",
+      "normalizedCharacters": 11067,
+      "summary": "Disclosed public catalog topics for server-side photo search counts, the shared server identifier, and cloud request logging."
     }
   ]
 }

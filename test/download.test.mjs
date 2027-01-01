@@ -29,7 +29,7 @@ test("legal documents match their versioned source or revision hashes", async ()
       assert.ok(revision);
       assert.equal(revision.originalVersion, doc.version);
       assert.equal(revision.originalFileSha256, doc.fileSha256);
-      assert.equal(revision.previousVersion, "1.1");
+      assert.equal(revision.previousVersion, "1.2");
     } else assert.equal(revision, undefined);
     const expected = revision || doc;
     const base = doc.language === "en" ? "en/" : "";
